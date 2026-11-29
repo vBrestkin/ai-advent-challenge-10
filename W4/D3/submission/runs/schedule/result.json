@@ -1,0 +1,392 @@
+{
+  "status": "ok",
+  "period": "6c8a25135215",
+  "jobs": [
+    {
+      "job": "t1",
+      "scheduled_seconds": 4.0,
+      "started_seconds": 4.001,
+      "started_at": "2026-11-29T14:31:28.972+00:00",
+      "status": "ok",
+      "answer": "Сохранение для периода `6c8a25135215` с `run_id=t1` и `minutes=12` успешно выполнено. Данные были вставлены в базу."
+    },
+    {
+      "job": "t2",
+      "scheduled_seconds": 8.0,
+      "started_seconds": 9.207,
+      "started_at": "2026-11-29T14:31:34.178+00:00",
+      "status": "ok",
+      "answer": "Сохранение для периода `6c8a25135215` с `run_id=t2` и `minutes=18` успешно выполнено. Данные были вставлены в базу."
+    },
+    {
+      "job": "t3",
+      "scheduled_seconds": 12.0,
+      "started_seconds": 13.882,
+      "started_at": "2026-11-29T14:31:38.853+00:00",
+      "status": "ok",
+      "answer": "Сохранение для периода `6c8a25135215` с `run_id=t3` и `minutes=15` успешно выполнено. Данные были вставлены в базу."
+    },
+    {
+      "job": "summary",
+      "scheduled_seconds": 16.0,
+      "started_seconds": 18.13,
+      "started_at": "2026-11-29T14:31:43.101+00:00",
+      "status": "ok",
+      "answer": "Сводка для периода `6c8a25135215`:\n\n- Строки:\n  - `run_id: t1, minutes: 12, recorded_at: 2026-11-29T14:31:32.369+00:00`\n  - `run_id: t2, minutes: 18, recorded_at: 2026-11-29T14:31:36.855+00:00`\n  - `run_id: t3, minutes: 15, recorded_at: 2026-11-29T14:31:41.414+00:00`\n- Число измерений: 3\n- Среднее время в минутах: 15.0"
+    }
+  ],
+  "summary": {
+    "period": "6c8a25135215",
+    "rows": [
+      {
+        "run_id": "t1",
+        "minutes": 12,
+        "recorded_at": "2026-11-29T14:31:32.369+00:00"
+      },
+      {
+        "run_id": "t2",
+        "minutes": 18,
+        "recorded_at": "2026-11-29T14:31:36.855+00:00"
+      },
+      {
+        "run_id": "t3",
+        "minutes": 15,
+        "recorded_at": "2026-11-29T14:31:41.414+00:00"
+      }
+    ],
+    "count": 3,
+    "average_minutes": 15.0,
+    "answer": "Сводка для периода `6c8a25135215`:\n\n- Строки:\n  - `run_id: t1, minutes: 12, recorded_at: 2026-11-29T14:31:32.369+00:00`\n  - `run_id: t2, minutes: 18, recorded_at: 2026-11-29T14:31:36.855+00:00`\n  - `run_id: t3, minutes: 15, recorded_at: 2026-11-29T14:31:41.414+00:00`\n- Число измерений: 3\n- Среднее время в минутах: 15.0"
+  },
+  "calls": [
+    {
+      "tool": "samples__collect",
+      "source": "samples",
+      "arguments": {
+        "run_id": "t1"
+      },
+      "result": {
+        "run_id": "t1",
+        "minutes": 12
+      }
+    },
+    {
+      "tool": "samples__save",
+      "source": "samples",
+      "arguments": {
+        "period": "6c8a25135215",
+        "run_id": "t1",
+        "minutes": 12
+      },
+      "result": {
+        "run_id": "t1",
+        "saved": true,
+        "inserted": true
+      }
+    },
+    {
+      "tool": "samples__collect",
+      "source": "samples",
+      "arguments": {
+        "run_id": "t2"
+      },
+      "result": {
+        "run_id": "t2",
+        "minutes": 18
+      }
+    },
+    {
+      "tool": "samples__save",
+      "source": "samples",
+      "arguments": {
+        "period": "6c8a25135215",
+        "run_id": "t2",
+        "minutes": 18
+      },
+      "result": {
+        "run_id": "t2",
+        "saved": true,
+        "inserted": true
+      }
+    },
+    {
+      "tool": "samples__collect",
+      "source": "samples",
+      "arguments": {
+        "run_id": "t3"
+      },
+      "result": {
+        "run_id": "t3",
+        "minutes": 15
+      }
+    },
+    {
+      "tool": "samples__save",
+      "source": "samples",
+      "arguments": {
+        "period": "6c8a25135215",
+        "run_id": "t3",
+        "minutes": 15
+      },
+      "result": {
+        "run_id": "t3",
+        "saved": true,
+        "inserted": true
+      }
+    },
+    {
+      "tool": "samples__read_period",
+      "source": "samples",
+      "arguments": {
+        "period": "6c8a25135215"
+      },
+      "result": {
+        "period": "6c8a25135215",
+        "rows": [
+          {
+            "run_id": "t1",
+            "minutes": 12,
+            "recorded_at": "2026-11-29T14:31:32.369+00:00"
+          },
+          {
+            "run_id": "t2",
+            "minutes": 18,
+            "recorded_at": "2026-11-29T14:31:36.855+00:00"
+          },
+          {
+            "run_id": "t3",
+            "minutes": 15,
+            "recorded_at": "2026-11-29T14:31:41.414+00:00"
+          }
+        ],
+        "count": 3,
+        "average_minutes": 15.0
+      }
+    }
+  ],
+  "servers": {
+    "samples": {
+      "state": "closed",
+      "name": "mayak-samples",
+      "protocol": "2025-11-25"
+    }
+  },
+  "model": {
+    "name": "qwen/qwen3-14b",
+    "route": "deepinfra/fp8"
+  },
+  "api": [
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02022133",
+      "prompt_tokens": 1392,
+      "completion_tokens": 23,
+      "total_tokens": 1415,
+      "seconds": 1.086
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02181759",
+      "prompt_tokens": 1442,
+      "completion_tokens": 47,
+      "total_tokens": 1489,
+      "seconds": 2.292
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02278063",
+      "prompt_tokens": 1520,
+      "completion_tokens": 50,
+      "total_tokens": 1570,
+      "seconds": 1.802
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02022133",
+      "prompt_tokens": 1392,
+      "completion_tokens": 23,
+      "total_tokens": 1415,
+      "seconds": 1.027
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02159941",
+      "prompt_tokens": 1442,
+      "completion_tokens": 47,
+      "total_tokens": 1489,
+      "seconds": 1.639
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02278063",
+      "prompt_tokens": 1520,
+      "completion_tokens": 50,
+      "total_tokens": 1570,
+      "seconds": 1.992
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02022133",
+      "prompt_tokens": 1392,
+      "completion_tokens": 23,
+      "total_tokens": 1415,
+      "seconds": 1.088
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02159941",
+      "prompt_tokens": 1442,
+      "completion_tokens": 47,
+      "total_tokens": 1489,
+      "seconds": 1.461
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02278063",
+      "prompt_tokens": 1520,
+      "completion_tokens": 50,
+      "total_tokens": 1570,
+      "seconds": 1.68
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02067131",
+      "prompt_tokens": 1404,
+      "completion_tokens": 33,
+      "total_tokens": 1437,
+      "seconds": 1.388
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02867266",
+      "prompt_tokens": 1639,
+      "completion_tokens": 200,
+      "total_tokens": 1839,
+      "seconds": 3.775
+    }
+  ],
+  "first_request": {
+    "model": "qwen/qwen3-14b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Ты помощник проекта Маяк. Выполни явно указанную последовательность. Вызывай инструменты по одному, в отдельных ходах. Следующие аргументы бери из результата предыдущего инструмента. Опирайся только на полученные данные, ошибки сообщай явно. Отвечай по-русски."
+      },
+      {
+        "role": "user",
+        "content": "Фоновый сбор для периода 6c8a25135215. Вызови collect с run_id=t1. Затем вызывай save для этого периода, используя run_id и minutes из collect. Подтверди сохранение."
+      }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 1024,
+    "reasoning": {
+      "enabled": false
+    },
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true,
+      "max_price": {
+        "prompt": 14.3462016,
+        "completion": 28.6924032
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "samples__collect",
+          "description": "Получить учебное измерение подготовки записи для одного запуска.",
+          "parameters": {
+            "properties": {
+              "run_id": {
+                "enum": [
+                  "t1",
+                  "t2",
+                  "t3"
+                ],
+                "title": "Run Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "run_id"
+            ],
+            "title": "collectArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "samples__save",
+          "description": "Сохранить измерение в указанном периоде. Повтор сохраняет исходную запись.",
+          "parameters": {
+            "properties": {
+              "period": {
+                "title": "Period",
+                "type": "string"
+              },
+              "run_id": {
+                "enum": [
+                  "t1",
+                  "t2",
+                  "t3"
+                ],
+                "title": "Run Id",
+                "type": "string"
+              },
+              "minutes": {
+                "title": "Minutes",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period",
+              "run_id",
+              "minutes"
+            ],
+            "title": "saveArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "samples__read_period",
+          "description": "Прочитать все накопленные измерения за указанный период из SQLite.",
+          "parameters": {
+            "properties": {
+              "period": {
+                "title": "Period",
+                "type": "string"
+              }
+            },
+            "required": [
+              "period"
+            ],
+            "title": "read_periodArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  }
+}

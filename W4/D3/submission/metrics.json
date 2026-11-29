@@ -1,0 +1,10 @@
+[
+  {
+    "case": "schedule",
+    "status": "ok",
+    "requests": 11,
+    "tokens": 16698,
+    "cost_rub": "0.24336626",
+    "model_seconds": 19.23
+  }
+]
