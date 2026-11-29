@@ -1,0 +1,109 @@
+{
+  "status": "ok",
+  "answer": "Сумма заказа A-104 составляет 2390 RUB, и его статус — \"готов\".",
+  "steps": [
+    {
+      "id": "call_40dc",
+      "tool": "tracker__lookup",
+      "arguments": {
+        "order_id": "A-104"
+      },
+      "result": {
+        "order_id": "A-104",
+        "amount": 2390,
+        "currency": "RUB",
+        "status": "ready"
+      }
+    }
+  ],
+  "servers": {
+    "tracker": {
+      "state": "closed",
+      "name": "mayak-tracker",
+      "protocol": "2025-11-25"
+    }
+  },
+  "discovered": {
+    "tracker": [
+      "lookup"
+    ]
+  },
+  "model": {
+    "name": "qwen/qwen3-14b",
+    "route": "deepinfra/fp8"
+  },
+  "api": [
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.00845133",
+      "prompt_tokens": 549,
+      "completion_tokens": 26,
+      "total_tokens": 575,
+      "seconds": 1.056
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.00953412",
+      "prompt_tokens": 620,
+      "completion_tokens": 29,
+      "total_tokens": 649,
+      "seconds": 1.302
+    }
+  ],
+  "first_request": {
+    "model": "qwen/qwen3-14b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Ты помощник проекта Маяк. Выполни явно указанную последовательность. Вызывай инструменты по одному, в отдельных ходах. Следующие аргументы бери из результата предыдущего инструмента. Опирайся только на полученные данные, ошибки сообщай явно. Отвечай по-русски."
+      },
+      {
+        "role": "user",
+        "content": "Узнай сумму и статус заказа A-104 через lookup. Если API вернул ошибку, назови её без выдуманных данных."
+      }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 1024,
+    "reasoning": {
+      "enabled": false
+    },
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true,
+      "max_price": {
+        "prompt": 14.3462016,
+        "completion": 28.6924032
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "tracker__lookup",
+          "description": "Найди заказ по ID. Возвращает номер, сумму в рублях и статус.",
+          "parameters": {
+            "properties": {
+              "order_id": {
+                "pattern": "^[A-Z]-[0-9]{3}$",
+                "title": "Order Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ],
+            "title": "lookupArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  }
+}

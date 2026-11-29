@@ -1,0 +1,150 @@
+{
+  "fps": 12,
+  "scenes": [
+    {
+      "start": "00:00:00.000",
+      "end": "00:00:17.000",
+      "start_frame": 0,
+      "end_frame_exclusive": 204,
+      "action": "Заказ найден",
+      "command": ".venv/bin/python -u view.py 17 A-104 live",
+      "outputs": [
+        {
+          "at": "00:00:00.000",
+          "text": "$ .venv/bin/python -u view.py 17 A-104 live"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "Запускаю 17 A-104 через Polza.ai. События идут по мере выполнения."
+        },
+        {
+          "at": "00:00:01.083",
+          "text": "MCP OPEN  tracker  ·  lookup"
+        },
+        {
+          "at": "00:00:02.250",
+          "text": "HTTP      \"GET /orders/A-104 HTTP/1.1\" 200 -"
+        },
+        {
+          "at": "00:00:02.250",
+          "text": "→ tracker__lookup {\"order_id\": \"A-104\"}"
+        },
+        {
+          "at": "00:00:02.250",
+          "text": "← {\"order_id\": \"A-104\", \"amount\": 2390, \"currency\": \"RUB\", \"status\": \"ready\"}"
+        },
+        {
+          "at": "00:00:04.083",
+          "text": "MCP CLOSE tracker"
+        },
+        {
+          "at": "00:00:04.250",
+          "text": "Ответ: Сумма заказа A-104 составляет 2390 RUB, и его статус — \"готов\"."
+        },
+        {
+          "at": "00:00:04.250",
+          "text": "Статус: ok · запись 17-A-104-e3d4d054"
+        },
+        {
+          "at": "00:00:04.250",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Я зарегистрировал lookup на своём MCP-сервере. Агент передал номер заказа, инструмент сделал обычный HTTP-запрос к учебному API, а модель получила статус и сумму две тысячи триста девяносто рублей."
+    },
+    {
+      "start": "00:00:17.000",
+      "end": "00:00:32.000",
+      "start_frame": 204,
+      "end_frame_exclusive": 384,
+      "action": "Заказ отсутствует",
+      "command": ".venv/bin/python -u view.py 17 Z-000 trace",
+      "outputs": [
+        {
+          "at": "00:00:17.000",
+          "text": "$ .venv/bin/python -u view.py 17 Z-000 trace"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "MCP OPEN  tracker  ·  lookup"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "HTTP      \"GET /orders/Z-000 HTTP/1.1\" 404 -"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "→ tracker__lookup {\"order_id\": \"Z-000\"}"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "← {\"error\": \"Tracker API HTTP 404.\"}"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "MCP CLOSE tracker"
+        },
+        {
+          "at": "00:00:17.500",
+          "text": "Ответ: API вернул ошибку: Tracker API HTTP 404."
+        },
+        {
+          "at": "00:00:18.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Для другого номера API вернул четыреста четыре. Этот результат прошёл обратно через MCP, и ассистент сообщил об ошибке. Суммы для такого заказа в ответе нет."
+    },
+    {
+      "start": "00:00:32.000",
+      "end": "00:00:50.000",
+      "start_frame": 384,
+      "end_frame_exclusive": 600,
+      "action": "Проверка сетевых ошибок",
+      "command": ".venv/bin/python -m pytest -q -v D2",
+      "outputs": [
+        {
+          "at": "00:00:32.000",
+          "text": "$ .venv/bin/python -m pytest -q -v D2"
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "============================= test session starts =============================="
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0"
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "rootdir: /Users/brestkin/Documents/Codex/2026-11-07/z-x20/work/mcp-week4/W4"
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "configfile: pyproject.toml"
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "plugins: bdd-9.0.1, anyio-4.16.0"
+        },
+        {
+          "at": "00:00:32.500",
+          "text": "collected 5 items"
+        },
+        {
+          "at": "00:00:34.583",
+          "text": "D2/tests/test_day17.py .....                                             [100%]"
+        },
+        {
+          "at": "00:00:34.583",
+          "text": "============================== 5 passed in 2.42s ==============================="
+        },
+        {
+          "at": "00:00:34.583",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Здесь я запускаю автоматические проверки. Они поднимают тот же HTTP-сервис и MCP-процесс. Помимо успеха и отсутствующего заказа проверяются недоступность API, таймаут и разрыв соединения."
+    }
+  ]
+}

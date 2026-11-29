@@ -1,0 +1,18 @@
+[
+  {
+    "case": "A-104",
+    "status": "ok",
+    "requests": 2,
+    "tokens": 1224,
+    "cost_rub": "0.01798545",
+    "model_seconds": 2.358
+  },
+  {
+    "case": "Z-000",
+    "status": "ok",
+    "requests": 2,
+    "tokens": 1190,
+    "cost_rub": "0.01731046",
+    "model_seconds": 2.361
+  }
+]
