@@ -1,0 +1,26 @@
+[
+  {
+    "case": "ok",
+    "status": "ok",
+    "requests": 4,
+    "tokens": 5916,
+    "cost_rub": "0.08508717",
+    "model_seconds": 5.982
+  },
+  {
+    "case": "empty",
+    "status": "stopped",
+    "requests": 1,
+    "tokens": 1244,
+    "cost_rub": "0.01778858",
+    "model_seconds": 1.108
+  },
+  {
+    "case": "error",
+    "status": "stopped",
+    "requests": 2,
+    "tokens": 2565,
+    "cost_rub": "0.03688494",
+    "model_seconds": 2.318
+  }
+]

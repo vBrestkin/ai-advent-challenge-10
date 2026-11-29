@@ -1,0 +1,202 @@
+{
+  "status": "ok",
+  "answer": "Файл сохранён под именем: mayak-report.txt.",
+  "saved": true,
+  "file": "mayak-report.txt",
+  "calls": [
+    {
+      "tool": "pipeline__lookup",
+      "source": "pipeline",
+      "arguments": {
+        "project": "mayak"
+      },
+      "result": {
+        "project": "mayak",
+        "notes": [
+          "Проверить звук",
+          "Подготовить микрофон"
+        ]
+      }
+    },
+    {
+      "tool": "pipeline__summarize",
+      "source": "pipeline",
+      "arguments": {
+        "notes": [
+          "Проверить звук",
+          "Подготовить микрофон"
+        ]
+      },
+      "result": {
+        "summary": "Задачи (2): Проверить звук; Подготовить микрофон."
+      }
+    },
+    {
+      "tool": "pipeline__save_report",
+      "source": "pipeline",
+      "arguments": {
+        "title": "Маяк",
+        "summary": "Задачи (2): Проверить звук; Подготовить микрофон."
+      },
+      "result": {
+        "saved": true,
+        "file": "mayak-report.txt"
+      }
+    }
+  ],
+  "servers": {
+    "pipeline": {
+      "state": "closed",
+      "name": "mayak-pipeline",
+      "protocol": "2025-11-25"
+    }
+  },
+  "model": {
+    "name": "qwen/qwen3-14b",
+    "route": "deepinfra/fp8"
+  },
+  "api": [
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.01801087",
+      "prompt_tokens": 1224,
+      "completion_tokens": 22,
+      "total_tokens": 1246,
+      "seconds": 1.187
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.01905417",
+      "prompt_tokens": 1283,
+      "completion_tokens": 36,
+      "total_tokens": 1319,
+      "seconds": 1.149
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02258376",
+      "prompt_tokens": 1508,
+      "completion_tokens": 49,
+      "total_tokens": 1557,
+      "seconds": 1.594
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02543837",
+      "prompt_tokens": 1779,
+      "completion_tokens": 15,
+      "total_tokens": 1794,
+      "seconds": 0.901
+    }
+  ],
+  "first_request": {
+    "model": "qwen/qwen3-14b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Ты помощник проекта Маяк. Выполни явно указанную последовательность. Вызывай инструменты по одному, в отдельных ходах. Следующие аргументы бери из результата предыдущего инструмента. Опирайся только на полученные данные, ошибки сообщай явно. Отвечай по-русски."
+      },
+      {
+        "role": "user",
+        "content": "Найди задачи через lookup для project=mayak. Передай notes из результата в summarize. Далее передай полученную строку summary без изменений в save_report с title=Маяк. После сохранения сообщи имя файла."
+      }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 1024,
+    "reasoning": {
+      "enabled": false
+    },
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true,
+      "max_price": {
+        "prompt": 14.3462016,
+        "completion": 28.6924032
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__lookup",
+          "description": "Найди список задач по идентификатору проекта.",
+          "parameters": {
+            "properties": {
+              "project": {
+                "title": "Project",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "title": "lookupArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__summarize",
+          "description": "Преврати полученный список задач в краткую строку для отчёта.",
+          "parameters": {
+            "properties": {
+              "notes": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "title": "Notes",
+                "type": "array"
+              }
+            },
+            "required": [
+              "notes"
+            ],
+            "title": "summarizeArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__save_report",
+          "description": "Сохрани проверенный текст отчёта «Маяк» в локальный файл.",
+          "parameters": {
+            "properties": {
+              "title": {
+                "maxLength": 80,
+                "title": "Title",
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 1200,
+                "minLength": 1,
+                "title": "Summary",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "summary"
+            ],
+            "title": "save_reportArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  }
+}

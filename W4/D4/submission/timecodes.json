@@ -1,0 +1,240 @@
+{
+  "fps": 12,
+  "scenes": [
+    {
+      "start": "00:00:00.000",
+      "end": "00:00:19.000",
+      "start_frame": 0,
+      "end_frame_exclusive": 228,
+      "action": "Полная цепочка",
+      "command": ".venv/bin/python -u view.py 19 ok live",
+      "outputs": [
+        {
+          "at": "00:00:00.000",
+          "text": "$ .venv/bin/python -u view.py 19 ok live"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "Запускаю 19 ok через Polza.ai. События идут по мере выполнения."
+        },
+        {
+          "at": "00:00:03.917",
+          "text": "MCP OPEN  pipeline  ·  lookup, summarize, save_report"
+        },
+        {
+          "at": "00:00:05.167",
+          "text": "→ pipeline__lookup {\"project\": \"mayak\"}"
+        },
+        {
+          "at": "00:00:05.167",
+          "text": "← {\"project\": \"mayak\", \"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:06.333",
+          "text": "→ pipeline__summarize {\"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:06.333",
+          "text": "← {\"summary\": \"Задачи (2): Проверить звук; Подготовить микрофон.\"}"
+        },
+        {
+          "at": "00:00:07.833",
+          "text": "→ pipeline__save_report {\"title\": \"Маяк\", \"summary\": \"Задачи (2): Проверить звук; Подготовить микрофон.\"}"
+        },
+        {
+          "at": "00:00:07.833",
+          "text": "← {\"saved\": true, \"file\": \"mayak-report.txt\"}"
+        },
+        {
+          "at": "00:00:08.917",
+          "text": "MCP CLOSE pipeline"
+        },
+        {
+          "at": "00:00:08.917",
+          "text": "Ответ: Файл сохранён под именем: mayak-report.txt."
+        },
+        {
+          "at": "00:00:08.917",
+          "text": "Статус: ok · запись 19-ok-9775f568"
+        },
+        {
+          "at": "00:00:08.917",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Сначала модель получила две задачи, затем передала тот же список в обработку и сохранила полученную строку. Код на каждом шаге сверял аргументы с предыдущим результатом."
+    },
+    {
+      "start": "00:00:19.000",
+      "end": "00:00:31.000",
+      "start_frame": 228,
+      "end_frame_exclusive": 372,
+      "action": "Содержимое файла",
+      "command": ".venv/bin/python -u view.py 19 ok file",
+      "outputs": [
+        {
+          "at": "00:00:19.000",
+          "text": "$ .venv/bin/python -u view.py 19 ok file"
+        },
+        {
+          "at": "00:00:19.500",
+          "text": "Маяк"
+        },
+        {
+          "at": "00:00:19.500",
+          "text": "Задачи (2): Проверить звук; Подготовить микрофон."
+        },
+        {
+          "at": "00:00:20.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Открываю фактический файл отчёта. В нём название проекта и обе задачи. Текст совпадает с результатом обработки."
+    },
+    {
+      "start": "00:00:31.000",
+      "end": "00:00:46.000",
+      "start_frame": 372,
+      "end_frame_exclusive": 552,
+      "action": "Пустой поиск",
+      "command": ".venv/bin/python -u view.py 19 empty trace",
+      "outputs": [
+        {
+          "at": "00:00:31.000",
+          "text": "$ .venv/bin/python -u view.py 19 empty trace"
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "MCP OPEN  pipeline  ·  lookup, summarize, save_report"
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "→ pipeline__lookup {\"project\": \"unknown\"}"
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "← {\"project\": \"unknown\", \"notes\": []}"
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "MCP CLOSE pipeline"
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "Остановка: pipeline__lookup · Инструмент вернул пустые данные."
+        },
+        {
+          "at": "00:00:31.500",
+          "text": "Файл создан: нет"
+        },
+        {
+          "at": "00:00:32.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Для неизвестного проекта поиск вернул пустой список. Цепочка остановилась прямо здесь. Инструменты обработки и сохранения не вызывались."
+    },
+    {
+      "start": "00:00:46.000",
+      "end": "00:01:03.000",
+      "start_frame": 552,
+      "end_frame_exclusive": 756,
+      "action": "Ошибка в середине",
+      "command": ".venv/bin/python -u view.py 19 error trace",
+      "outputs": [
+        {
+          "at": "00:00:46.000",
+          "text": "$ .venv/bin/python -u view.py 19 error trace"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "MCP OPEN  pipeline  ·  lookup, summarize, save_report"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "→ pipeline__lookup {\"project\": \"mayak\"}"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "← {\"project\": \"mayak\", \"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "→ pipeline__summarize {\"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "← {\"error\": \"Error executing tool summarize: Учебный сбой обработки.\"}"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "MCP CLOSE pipeline"
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "Остановка: pipeline__summarize · Error executing tool summarize: Учебный сбой обработки."
+        },
+        {
+          "at": "00:00:46.500",
+          "text": "Файл создан: нет"
+        },
+        {
+          "at": "00:00:47.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "В этом прогоне задачи нашлись, но второй инструмент вернул учебную ошибку. Агент показал, где выполнение остановилось. Файл не создан."
+    },
+    {
+      "start": "00:01:03.000",
+      "end": "00:01:19.000",
+      "start_frame": 756,
+      "end_frame_exclusive": 948,
+      "action": "Проверка преждевременного сохранения",
+      "command": ".venv/bin/python -m pytest -q -v D4",
+      "outputs": [
+        {
+          "at": "00:01:03.000",
+          "text": "$ .venv/bin/python -m pytest -q -v D4"
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "============================= test session starts =============================="
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0"
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "rootdir: /Users/brestkin/Documents/Codex/2026-11-07/z-x20/work/mcp-week4/W4"
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "configfile: pyproject.toml"
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "plugins: bdd-9.0.1, anyio-4.16.0"
+        },
+        {
+          "at": "00:01:03.500",
+          "text": "collected 5 items"
+        },
+        {
+          "at": "00:01:05.167",
+          "text": "D4/tests/test_day19.py .....                                             [100%]"
+        },
+        {
+          "at": "00:01:05.167",
+          "text": "============================== 5 passed in 1.93s ==============================="
+        },
+        {
+          "at": "00:01:05.167",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Тесты дополнительно проверяют попытку сразу сохранить отчёт и передачу подменённых задач. В обоих случаях следующий вызов блокируется до исполнения."
+    }
+  ]
+}
