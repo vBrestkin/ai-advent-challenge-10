@@ -1,0 +1,194 @@
+{
+  "status": "partial",
+  "answer": "Трекер недоступен. Сумма заказа неизвестна. Токио: 21:30. Задачи: Проверить звук; Подготовить микрофон.",
+  "model_answer": "Трекер заказов недоступен. Сумма неизвестна. Время 15:30 из Europe/Moscow соответствует 21:30 в Asia/Tokyo. Список задач проекта \"mayak\": \"Проверить звук\", \"Подготовить микрофон\".",
+  "order_amount": null,
+  "time_tokyo": "21:30",
+  "saved": false,
+  "calls": [
+    {
+      "tool": "clock__convert_time",
+      "source": "clock",
+      "arguments": {
+        "source_timezone": "Europe/Moscow",
+        "time": "15:30",
+        "target_timezone": "Asia/Tokyo"
+      },
+      "result": {
+        "source": {
+          "timezone": "Europe/Moscow",
+          "datetime": "2026-11-29T15:30:00+03:00",
+          "day_of_week": "Sunday",
+          "is_dst": false
+        },
+        "target": {
+          "timezone": "Asia/Tokyo",
+          "datetime": "2026-11-29T21:30:00+09:00",
+          "day_of_week": "Sunday",
+          "is_dst": false
+        },
+        "time_difference": "+6.0h"
+      }
+    },
+    {
+      "tool": "pipeline__lookup",
+      "source": "pipeline",
+      "arguments": {
+        "project": "mayak"
+      },
+      "result": {
+        "project": "mayak",
+        "notes": [
+          "Проверить звук",
+          "Подготовить микрофон"
+        ]
+      }
+    }
+  ],
+  "tools": [
+    "clock__convert_time",
+    "pipeline__lookup"
+  ],
+  "servers": {
+    "tracker": {
+      "state": "unavailable",
+      "error": "FileNotFoundError"
+    },
+    "clock": {
+      "state": "closed",
+      "name": "mcp-time",
+      "protocol": "2025-11-25"
+    },
+    "pipeline": {
+      "state": "closed",
+      "name": "mayak-pipeline",
+      "protocol": "2025-11-25"
+    }
+  },
+  "discovered": {
+    "clock": [
+      "get_current_time",
+      "convert_time"
+    ],
+    "pipeline": [
+      "lookup",
+      "summarize",
+      "save_report"
+    ]
+  },
+  "model": {
+    "name": "qwen/qwen3-14b",
+    "route": "deepinfra/fp8"
+  },
+  "api": [
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.0114325",
+      "prompt_tokens": 721,
+      "completion_tokens": 46,
+      "total_tokens": 767,
+      "seconds": 1.363
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.01342293",
+      "prompt_tokens": 901,
+      "completion_tokens": 22,
+      "total_tokens": 923,
+      "seconds": 1.815
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.0157098",
+      "prompt_tokens": 960,
+      "completion_tokens": 73,
+      "total_tokens": 1033,
+      "seconds": 1.874
+    }
+  ],
+  "first_request": {
+    "model": "qwen/qwen3-14b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Ты помощник проекта Маяк. Выполни явно указанную последовательность. Вызывай инструменты по одному, в отдельных ходах. Следующие аргументы бери из результата предыдущего инструмента. Опирайся только на полученные данные, ошибки сообщай явно. Отвечай по-русски."
+      },
+      {
+        "role": "user",
+        "content": "Трекер заказов недоступен. Явно сообщи это, сумма неизвестна. Преобразуй 15:30 из Europe/Moscow в Asia/Tokyo через clock__convert_time. Затем запроси задачи проекта mayak через pipeline__lookup. Сообщи время и список задач."
+      }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 1024,
+    "reasoning": {
+      "enabled": false
+    },
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true,
+      "max_price": {
+        "prompt": 14.3462016,
+        "completion": 28.6924032
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "clock__convert_time",
+          "description": "Convert time between timezones",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "source_timezone": {
+                "type": "string",
+                "description": "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Use 'Europe/Moscow' as local timezone if no source timezone provided by the user."
+              },
+              "time": {
+                "type": "string",
+                "description": "Time to convert in 24-hour format (HH:MM)"
+              },
+              "target_timezone": {
+                "type": "string",
+                "description": "Target IANA timezone name (e.g., 'Asia/Tokyo', 'America/San_Francisco'). Use 'Europe/Moscow' as local timezone if no target timezone provided by the user."
+              }
+            },
+            "required": [
+              "source_timezone",
+              "time",
+              "target_timezone"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__lookup",
+          "description": "Найди список задач по идентификатору проекта.",
+          "parameters": {
+            "properties": {
+              "project": {
+                "title": "Project",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "title": "lookupArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  }
+}

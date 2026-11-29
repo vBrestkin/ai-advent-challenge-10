@@ -1,0 +1,18 @@
+[
+  {
+    "case": "ok",
+    "status": "ok",
+    "requests": 5,
+    "tokens": 8885,
+    "cost_rub": "0.12820433",
+    "model_seconds": 7.549
+  },
+  {
+    "case": "outage",
+    "status": "partial",
+    "requests": 3,
+    "tokens": 2723,
+    "cost_rub": "0.04056523",
+    "model_seconds": 5.052
+  }
+]

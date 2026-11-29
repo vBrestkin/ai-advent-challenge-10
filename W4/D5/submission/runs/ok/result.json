@@ -1,0 +1,292 @@
+{
+  "status": "ok",
+  "answer": "Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон. Файл: mayak-report.txt.",
+  "model_answer": "Отчет успешно сохранен в файл `mayak-report.txt`. Содержимое отчета:  \n**Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон.**",
+  "order_amount": 2390,
+  "time_tokyo": "21:30",
+  "saved": true,
+  "calls": [
+    {
+      "tool": "tracker__lookup",
+      "source": "tracker",
+      "arguments": {
+        "order_id": "A-104"
+      },
+      "result": {
+        "order_id": "A-104",
+        "amount": 2390,
+        "currency": "RUB",
+        "status": "ready"
+      }
+    },
+    {
+      "tool": "clock__convert_time",
+      "source": "clock",
+      "arguments": {
+        "source_timezone": "Europe/Moscow",
+        "time": "15:30",
+        "target_timezone": "Asia/Tokyo"
+      },
+      "result": {
+        "source": {
+          "timezone": "Europe/Moscow",
+          "datetime": "2026-11-29T15:30:00+03:00",
+          "day_of_week": "Sunday",
+          "is_dst": false
+        },
+        "target": {
+          "timezone": "Asia/Tokyo",
+          "datetime": "2026-11-29T21:30:00+09:00",
+          "day_of_week": "Sunday",
+          "is_dst": false
+        },
+        "time_difference": "+6.0h"
+      }
+    },
+    {
+      "tool": "pipeline__lookup",
+      "source": "pipeline",
+      "arguments": {
+        "project": "mayak"
+      },
+      "result": {
+        "project": "mayak",
+        "notes": [
+          "Проверить звук",
+          "Подготовить микрофон"
+        ]
+      }
+    },
+    {
+      "tool": "pipeline__save_report",
+      "source": "pipeline",
+      "arguments": {
+        "title": "Маяк",
+        "summary": "Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон."
+      },
+      "result": {
+        "saved": true,
+        "file": "mayak-report.txt"
+      }
+    }
+  ],
+  "tools": [
+    "tracker__lookup",
+    "clock__convert_time",
+    "pipeline__lookup",
+    "pipeline__save_report"
+  ],
+  "servers": {
+    "tracker": {
+      "state": "closed",
+      "name": "mayak-tracker",
+      "protocol": "2025-11-25"
+    },
+    "clock": {
+      "state": "closed",
+      "name": "mcp-time",
+      "protocol": "2025-11-25"
+    },
+    "pipeline": {
+      "state": "closed",
+      "name": "mayak-pipeline",
+      "protocol": "2025-11-25"
+    }
+  },
+  "discovered": {
+    "tracker": [
+      "lookup"
+    ],
+    "clock": [
+      "get_current_time",
+      "convert_time"
+    ],
+    "pipeline": [
+      "lookup",
+      "summarize",
+      "save_report"
+    ]
+  },
+  "model": {
+    "name": "qwen/qwen3-14b",
+    "route": "deepinfra/fp8"
+  },
+  "api": [
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02154317",
+      "prompt_tokens": 1480,
+      "completion_tokens": 26,
+      "total_tokens": 1506,
+      "seconds": 0.912
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02310406",
+      "prompt_tokens": 1551,
+      "completion_tokens": 46,
+      "total_tokens": 1597,
+      "seconds": 1.553
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02496026",
+      "prompt_tokens": 1731,
+      "completion_tokens": 22,
+      "total_tokens": 1753,
+      "seconds": 1.072
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.02716801",
+      "prompt_tokens": 1790,
+      "completion_tokens": 71,
+      "total_tokens": 1861,
+      "seconds": 1.918
+    },
+    {
+      "status": "complete",
+      "http_status": 200,
+      "cost_rub": "0.03142883",
+      "prompt_tokens": 2101,
+      "completion_tokens": 67,
+      "total_tokens": 2168,
+      "seconds": 2.094
+    }
+  ],
+  "first_request": {
+    "model": "qwen/qwen3-14b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Ты помощник проекта Маяк. Выполни явно указанную последовательность. Вызывай инструменты по одному, в отдельных ходах. Следующие аргументы бери из результата предыдущего инструмента. Опирайся только на полученные данные, ошибки сообщай явно. Отвечай по-русски."
+      },
+      {
+        "role": "user",
+        "content": "Сначала получи заказ A-104 через tracker__lookup. Преобразуй 15:30 из Europe/Moscow в Asia/Tokyo через clock__convert_time. Затем запроси задачи проекта mayak через pipeline__lookup. После этого через pipeline__save_report сохрани title=Маяк и строку summary строго по шаблону «Заказ A-104: {сумма} RUB. Токио: {HH:MM}. {задачи через точку с запятой и пробел}.». Замени фигурные скобки и их содержимое значениями из инструментов. Сообщи результат."
+      }
+    ],
+    "stream": false,
+    "temperature": 0.1,
+    "max_tokens": 1024,
+    "reasoning": {
+      "enabled": false
+    },
+    "provider": {
+      "only": [
+        "deepinfra/fp8"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true,
+      "max_price": {
+        "prompt": 14.3462016,
+        "completion": 28.6924032
+      }
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "tracker__lookup",
+          "description": "Найди заказ по ID. Возвращает номер, сумму в рублях и статус.",
+          "parameters": {
+            "properties": {
+              "order_id": {
+                "pattern": "^[A-Z]-[0-9]{3}$",
+                "title": "Order Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ],
+            "title": "lookupArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "clock__convert_time",
+          "description": "Convert time between timezones",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "source_timezone": {
+                "type": "string",
+                "description": "Source IANA timezone name (e.g., 'America/New_York', 'Europe/London'). Use 'Europe/Moscow' as local timezone if no source timezone provided by the user."
+              },
+              "time": {
+                "type": "string",
+                "description": "Time to convert in 24-hour format (HH:MM)"
+              },
+              "target_timezone": {
+                "type": "string",
+                "description": "Target IANA timezone name (e.g., 'Asia/Tokyo', 'America/San_Francisco'). Use 'Europe/Moscow' as local timezone if no target timezone provided by the user."
+              }
+            },
+            "required": [
+              "source_timezone",
+              "time",
+              "target_timezone"
+            ]
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__lookup",
+          "description": "Найди список задач по идентификатору проекта.",
+          "parameters": {
+            "properties": {
+              "project": {
+                "title": "Project",
+                "type": "string"
+              }
+            },
+            "required": [
+              "project"
+            ],
+            "title": "lookupArguments",
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "pipeline__save_report",
+          "description": "Сохрани проверенный текст отчёта «Маяк» в локальный файл.",
+          "parameters": {
+            "properties": {
+              "title": {
+                "maxLength": 80,
+                "title": "Title",
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 1200,
+                "minLength": 1,
+                "title": "Summary",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "summary"
+            ],
+            "title": "save_reportArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "auto"
+  }
+}

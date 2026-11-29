@@ -1,0 +1,241 @@
+{
+  "fps": 12,
+  "scenes": [
+    {
+      "start": "00:00:00.000",
+      "end": "00:00:23.000",
+      "start_frame": 0,
+      "end_frame_exclusive": 276,
+      "action": "Три MCP-соединения",
+      "command": ".venv/bin/python -u view.py 20 ok trace",
+      "outputs": [
+        {
+          "at": "00:00:00.000",
+          "text": "$ .venv/bin/python -u view.py 20 ok trace"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP OPEN  tracker  ·  lookup"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP OPEN  clock  ·  get_current_time, convert_time"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP OPEN  pipeline  ·  lookup, summarize, save_report"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "HTTP      \"GET /orders/A-104 HTTP/1.1\" 200 -"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "→ tracker__lookup {\"order_id\": \"A-104\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "← {\"order_id\": \"A-104\", \"amount\": 2390, \"currency\": \"RUB\", \"status\": \"ready\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "→ clock__convert_time {\"source_timezone\": \"Europe/Moscow\", \"time\": \"15:30\", \"target_timezone\": \"Asia/Tokyo\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "← {\"target\": \"2026-11-29T21:30:00+09:00\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "→ pipeline__lookup {\"project\": \"mayak\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "← {\"project\": \"mayak\", \"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "→ pipeline__save_report {\"title\": \"Маяк\", \"summary\": \"Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон.\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "← {\"saved\": true, \"file\": \"mayak-report.txt\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP CLOSE clock"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP CLOSE pipeline"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP CLOSE tracker"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "Ответ: Отчет успешно сохранен в файл `mayak-report.txt`. Содержимое отчета:  "
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "**Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон.**"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "Файл создан: да"
+        },
+        {
+          "at": "00:00:01.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Полный прогон идёт через трекер, готовый сервер времени и сервер задач. У трекера и сервера задач одинаковое имя lookup. В запросе к модели их различают префиксы."
+    },
+    {
+      "start": "00:00:23.000",
+      "end": "00:00:35.000",
+      "start_frame": 276,
+      "end_frame_exclusive": 420,
+      "action": "Готовый файл",
+      "command": ".venv/bin/python -u view.py 20 ok file",
+      "outputs": [
+        {
+          "at": "00:00:23.000",
+          "text": "$ .venv/bin/python -u view.py 20 ok file"
+        },
+        {
+          "at": "00:00:23.500",
+          "text": "Маяк"
+        },
+        {
+          "at": "00:00:23.500",
+          "text": "Заказ A-104: 2390 RUB. Токио: 21:30. Проверить звук; Подготовить микрофон."
+        },
+        {
+          "at": "00:00:24.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "В файл попали сумма заказа, время в Токио и две задачи. Эти данные получены тремя соединениями в заданном порядке."
+    },
+    {
+      "start": "00:00:35.000",
+      "end": "00:00:56.000",
+      "start_frame": 420,
+      "end_frame_exclusive": 672,
+      "action": "Работа без трекера",
+      "command": ".venv/bin/python -u view.py 20 outage live",
+      "outputs": [
+        {
+          "at": "00:00:35.000",
+          "text": "$ .venv/bin/python -u view.py 20 outage live"
+        },
+        {
+          "at": "00:00:35.500",
+          "text": "Запускаю 20 outage через Polza.ai. События идут по мере выполнения."
+        },
+        {
+          "at": "00:00:35.917",
+          "text": "MCP DOWN  tracker  ·  FileNotFoundError"
+        },
+        {
+          "at": "00:00:36.167",
+          "text": "MCP OPEN  clock  ·  get_current_time, convert_time"
+        },
+        {
+          "at": "00:00:36.417",
+          "text": "MCP OPEN  pipeline  ·  lookup, summarize, save_report"
+        },
+        {
+          "at": "00:00:37.833",
+          "text": "→ clock__convert_time {\"source_timezone\": \"Europe/Moscow\", \"time\": \"15:30\", \"target_timezone\": \"Asia/Tokyo\"}"
+        },
+        {
+          "at": "00:00:37.833",
+          "text": "← {\"target\": \"2026-11-29T21:30:00+09:00\"}"
+        },
+        {
+          "at": "00:00:38.917",
+          "text": "→ pipeline__lookup {\"project\": \"mayak\"}"
+        },
+        {
+          "at": "00:00:38.917",
+          "text": "← {\"project\": \"mayak\", \"notes\": [\"Проверить звук\", \"Подготовить микрофон\"]}"
+        },
+        {
+          "at": "00:00:40.583",
+          "text": "MCP CLOSE pipeline"
+        },
+        {
+          "at": "00:00:40.583",
+          "text": "MCP CLOSE clock"
+        },
+        {
+          "at": "00:00:40.667",
+          "text": "Ответ: Трекер заказов недоступен. Сумма неизвестна. Время 15:30 из Europe/Moscow соответствует 21:30 в Asia/Tokyo. Список задач проекта \"mayak\": \"Проверить звук\", \"Подготовить микрофон\"."
+        },
+        {
+          "at": "00:00:40.667",
+          "text": "Статус: partial · запись 20-outage-95501c62"
+        },
+        {
+          "at": "00:00:40.667",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Теперь трекер недоступен уже на старте. Сервер времени и сервер задач снова отработали и закрылись. Ассистент назвал время и задачи, а по заказу честно сообщил, что сумма неизвестна."
+    },
+    {
+      "start": "00:00:56.000",
+      "end": "00:01:13.000",
+      "start_frame": 672,
+      "end_frame_exclusive": 876,
+      "action": "Проверка закрытия соединений",
+      "command": ".venv/bin/python -m pytest -q -v D5",
+      "outputs": [
+        {
+          "at": "00:00:56.000",
+          "text": "$ .venv/bin/python -m pytest -q -v D5"
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "============================= test session starts =============================="
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0"
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "rootdir: /Users/brestkin/Documents/Codex/2026-11-07/z-x20/work/mcp-week4/W4"
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "configfile: pyproject.toml"
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "plugins: bdd-9.0.1, anyio-4.16.0"
+        },
+        {
+          "at": "00:00:56.500",
+          "text": "collected 2 items"
+        },
+        {
+          "at": "00:00:58.083",
+          "text": "D5/tests/test_day20.py ..                                                [100%]"
+        },
+        {
+          "at": "00:00:58.083",
+          "text": "============================== 2 passed in 1.84s ==============================="
+        },
+        {
+          "at": "00:00:58.083",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Тест проверяет порядок инструментов и закрытие всех поднятых соединений. Если один сервер не запустился, его инструменты не попадают в список модели."
+    }
+  ]
+}
