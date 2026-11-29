@@ -11,9 +11,11 @@ class AgentError(Exception): pass
 
 
 class Agent:
-    def __init__(self,model,*,max_rounds=6):
+    def __init__(self,model,*,max_rounds=6,dispatch=execute,system=SYSTEM):
         self.model=model
         self.max_rounds=max_rounds
+        self.dispatch=dispatch
+        self.system=system
         self.messages=[]
 
     def run(self,prompt):
@@ -23,7 +25,7 @@ class Agent:
         steps=[]
         seen=set()
         for _ in range(self.max_rounds):
-            reply=self.model.send([{'role':'system','content':SYSTEM}]+messages)
+            reply=self.model.send([{'role':'system','content':self.system}]+messages)
             calls=reply.get('tool_calls') or []
             messages.append(reply)
             if not calls:
@@ -41,7 +43,7 @@ class Agent:
                 seen.add(call_id)
                 try: args=json.loads(raw)
                 except (ValueError,TypeError): args=None
-                result=execute(name,args)
+                result=self.dispatch(name,args)
                 step={'id':call_id,'tool':name,'arguments':args,'result':result}
                 steps.append(step)
                 messages.append({'role':'tool','tool_call_id':call_id,'content':json.dumps(result,ensure_ascii=False)})

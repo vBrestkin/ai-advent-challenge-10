@@ -1,0 +1,205 @@
+{
+  "fps": 12,
+  "scenes": [
+    {
+      "start": "00:00:00.000",
+      "end": "00:00:13.000",
+      "start_frame": 0,
+      "end_frame_exclusive": 156,
+      "action": "Готовый сервер MCP Time",
+      "command": ".venv/bin/python -u view.py 16 mcp trace",
+      "outputs": [
+        {
+          "at": "00:00:00.000",
+          "text": "$ .venv/bin/python -u view.py 16 mcp trace"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP OPEN  clock  ·  get_current_time, convert_time"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "→ clock__convert_time {\"source_timezone\": \"Europe/Moscow\", \"time\": \"15:30\", \"target_timezone\": \"Asia/Tokyo\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "← {\"target\": \"2026-11-29T21:30:00+09:00\"}"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "MCP CLOSE clock"
+        },
+        {
+          "at": "00:00:00.500",
+          "text": "Ответ: Время в Токио составляет 21:30."
+        },
+        {
+          "at": "00:00:01.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Я подключил готовый MCP Time и получил список инструментов. Агент попросил перевести пятнадцать тридцать из Москвы в Токио. Сервер вернул двадцать один тридцать."
+    },
+    {
+      "start": "00:00:13.000",
+      "end": "00:00:27.000",
+      "start_frame": 156,
+      "end_frame_exclusive": 324,
+      "action": "Один запрос и две схемы",
+      "command": ".venv/bin/python -u view.py 16 mixed schemas",
+      "outputs": [
+        {
+          "at": "00:00:13.000",
+          "text": "$ .venv/bin/python -u view.py 16 mixed schemas"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "POST /chat/completions   qwen/qwen3-14b"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "tool_choice: auto"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "function.name: calculate"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "parameters: operation (string), a (string), b (string)"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "function.name: clock__convert_time"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "parameters: source_timezone (string), time (string), target_timezone (string)"
+        },
+        {
+          "at": "00:00:13.500",
+          "text": "Полное тело доступно в runs/mixed/result.json → first_request"
+        },
+        {
+          "at": "00:00:14.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "В первом запросе к модели я передаю два описания. Калькулятор остался локальным. Инструмент конвертации мы обнаружили через MCP. Псевдоним в имени помогает приложению выбрать маршрут."
+    },
+    {
+      "start": "00:00:27.000",
+      "end": "00:00:45.000",
+      "start_frame": 324,
+      "end_frame_exclusive": 540,
+      "action": "Смешанный вызов",
+      "command": ".venv/bin/python -u view.py 16 mixed live",
+      "outputs": [
+        {
+          "at": "00:00:27.000",
+          "text": "$ .venv/bin/python -u view.py 16 mixed live"
+        },
+        {
+          "at": "00:00:27.500",
+          "text": "Запускаю 16 mixed через Polza.ai. События идут по мере выполнения."
+        },
+        {
+          "at": "00:00:28.083",
+          "text": "MCP OPEN  clock  ·  get_current_time, convert_time"
+        },
+        {
+          "at": "00:00:29.667",
+          "text": "→ clock__convert_time {\"source_timezone\": \"Europe/Moscow\", \"time\": \"15:30\", \"target_timezone\": \"Asia/Tokyo\"}"
+        },
+        {
+          "at": "00:00:29.667",
+          "text": "← {\"target\": \"2026-11-29T21:30:00+09:00\"}"
+        },
+        {
+          "at": "00:00:31.333",
+          "text": "→ calculate {\"operation\": \"add\", \"a\": \"21\", \"b\": \"2\"}"
+        },
+        {
+          "at": "00:00:31.333",
+          "text": "← {\"result\": \"23\"}"
+        },
+        {
+          "at": "00:00:33.167",
+          "text": "MCP CLOSE clock"
+        },
+        {
+          "at": "00:00:33.250",
+          "text": "Ответ: Время в Токио: 21:30.  "
+        },
+        {
+          "at": "00:00:33.250",
+          "text": "После прибавления двух часов к числу часов: 23:30."
+        },
+        {
+          "at": "00:00:33.250",
+          "text": "Статус: ok · запись 16-mixed-f75ea5be"
+        },
+        {
+          "at": "00:00:33.250",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Модель сначала вызвала конвертацию, получила двадцать один тридцать и передала число двадцать один в калькулятор вместе с числом два. Поэтому итог — двадцать три тридцать."
+    },
+    {
+      "start": "00:00:45.000",
+      "end": "00:01:00.000",
+      "start_frame": 540,
+      "end_frame_exclusive": 720,
+      "action": "Проверка маршрутизации",
+      "command": ".venv/bin/python -m pytest -q -v D1",
+      "outputs": [
+        {
+          "at": "00:00:45.000",
+          "text": "$ .venv/bin/python -m pytest -q -v D1"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "============================= test session starts =============================="
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "rootdir: /Users/brestkin/Documents/Codex/2026-11-07/z-x20/work/mcp-week4/W4"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "configfile: pyproject.toml"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "plugins: bdd-9.0.1, anyio-4.16.0"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "collected 3 items"
+        },
+        {
+          "at": "00:00:45.500",
+          "text": "D1/tests/test_budget.py .                                                [ 33%]"
+        },
+        {
+          "at": "00:00:45.917",
+          "text": "D1/tests/test_day16.py ..                                                [100%]"
+        },
+        {
+          "at": "00:00:45.917",
+          "text": "============================== 3 passed in 0.76s ==============================="
+        },
+        {
+          "at": "00:00:46.000",
+          "text": "\nКод завершения: 0"
+        }
+      ],
+      "narration": "Эти тесты выполняют настоящий обмен с MCP. Для одинаковых условий ответы модели подставляются. Проверка подтверждает, что обе схемы ушли в запрос, а неизвестный инструмент вернул понятную ошибку."
+    }
+  ]
+}

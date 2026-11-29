@@ -1,0 +1,18 @@
+[
+  {
+    "case": "mcp",
+    "status": "ok",
+    "requests": 2,
+    "tokens": 1089,
+    "cost_rub": "0.01627271",
+    "model_seconds": 5.031
+  },
+  {
+    "case": "mixed",
+    "status": "ok",
+    "requests": 3,
+    "tokens": 3339,
+    "cost_rub": "0.04911898",
+    "model_seconds": 4.9
+  }
+]

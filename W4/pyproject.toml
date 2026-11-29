@@ -1,0 +1,3 @@
+[tool.pytest.ini_options]
+testpaths = ["D1/tests", "D2/tests", "D3/tests", "D4/tests", "D5/tests", "tests"]
+pythonpath = [".", "D1/src", "D2/src", "D3/src", "D4/src", "D5/src", "../W2/D1/src"]

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+week=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+day=${1:?Укажите день от 16 до 20}
+shift
+case "$day" in
+    16) module=mcp_lab.demos ;;
+    17|18|19|20) module=day$day.cli ;;
+    *) echo "Ожидается день от 16 до 20" >&2; exit 2 ;;
+esac
+export PYTHONPATH="$week/D1/src:$week/D2/src:$week/D3/src:$week/D4/src:$week/D5/src:$week/../W2/D1/src"
+export CHALLENGE_WEEK="$week"
+exec "$week/.venv/bin/python" -m "$module" "$@"
