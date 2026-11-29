@@ -76,5 +76,9 @@ def same_model(model):
     return factory
 
 
-if __name__ == "__main__":
+def main():
     run_cli(18, ("schedule",), run, live_factory=same_model)
+
+
+if __name__ == "__main__":
+    main()

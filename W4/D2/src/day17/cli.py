@@ -21,5 +21,9 @@ async def run(order_id, output, model):
             "servers": router.servers, "discovered": router.discovered}
 
 
-if __name__ == "__main__":
+def main():
     run_cli(17, ("A-104", "Z-000", "T-408", "X-503", "X-502"), run)
+
+
+if __name__ == "__main__":
+    main()

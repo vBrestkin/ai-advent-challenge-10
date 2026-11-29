@@ -101,7 +101,7 @@ def run_cli(day, modes, runner, *, live_factory=None):
     journal.record("START", {"day": day, "mode": args.mode})
     model = None
     try:
-        with Polza(journal) as model:
+        with Polza(journal, day=day) as model:
             if day == 18:
                 result = anyio.run(runner, args.out, live_factory(model), args.interval)
             else:

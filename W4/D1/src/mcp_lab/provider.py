@@ -67,24 +67,26 @@ class Budget:
                 "reserved_rub": f"{Decimal(pending)/UNITS:.6f}", "limit_rub": f"{Decimal(self.limit)/UNITS:.6f}"}
 
 
-def configured_key(root):
+def configured_key(root, day):
     if os.environ.get("POLZA_API_KEY"):
         return os.environ["POLZA_API_KEY"]
-    for env in (root / "W4" / ".env", root / "W1" / "D1" / ".env"):
+    week = root / "W4"
+    for env in (week / f"D{day - 15}" / ".env", week / ".env", root / "W1" / "D1" / ".env"):
         value = dotenv_values(env, interpolate=False).get("POLZA_API_KEY")
         if value:
             return value
-    raise AgentError("Задайте POLZA_API_KEY в окружении или W4/.env.")
+    raise AgentError("Задайте POLZA_API_KEY в окружении или в .env этого дня.")
 
 
 class Polza:
-    def __init__(self, journal):
+    def __init__(self, journal, *, day):
         self.journal = journal
         self.metrics = []
         self.first_request = None
         self.tools = []
-        week = Path(os.environ["CHALLENGE_WEEK"])
-        self.key = configured_key(Path(os.environ.get("CHALLENGE_ENV_REPO", week.parent)))
+        checkout_week = Path(__file__).resolve().parents[3]
+        week = Path(os.environ.get("CHALLENGE_WEEK", checkout_week))
+        self.key = configured_key(Path(os.environ.get("CHALLENGE_ENV_REPO", week.parent)), day)
         self.budget = Budget(week / ".lab" / "budget.sqlite3")
         self.identity = {"name": MODEL, "route": ROUTE}
 

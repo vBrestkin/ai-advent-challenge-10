@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-advent-w4-d4"
+version = "0.1.0"
+description = "Compose MCP tools with guarded transitions"
+requires-python = ">=3.12"
+dependencies = [
+    "ai-advent-w4-d1==0.1.0",
+    "mcp==1.30.0",
+    "pydantic>=2.11,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9,<10", "pytest-bdd>=9,<10"]
+
+[project.scripts]
+agent19 = "day19.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

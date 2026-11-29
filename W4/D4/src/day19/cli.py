@@ -27,5 +27,9 @@ async def run(mode, output, model):
     return {**result, "calls": router.calls, "servers": router.servers}
 
 
-if __name__ == "__main__":
+def main():
     run_cli(19, ("ok", "empty", "error"), run)
+
+
+if __name__ == "__main__":
+    main()

@@ -67,5 +67,9 @@ async def run(mode, output, model):
             "discovered": router.discovered}
 
 
-if __name__ == "__main__":
+def main():
     run_cli(20, ("ok", "outage"), run)
+
+
+if __name__ == "__main__":
+    main()

@@ -20,5 +20,9 @@ async def day16(mode, output, model):
             "discovered": router.discovered, "tools": tools, "servers": router.servers}
 
 
-if __name__ == "__main__":
+def main():
     run_cli(16, ("mcp", "mixed"), day16)
+
+
+if __name__ == "__main__":
+    main()

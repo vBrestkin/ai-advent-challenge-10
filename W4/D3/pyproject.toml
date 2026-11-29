@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-advent-w4-d3"
+version = "0.1.0"
+description = "Run scheduled MCP collections and summarize a period"
+requires-python = ">=3.12"
+dependencies = [
+    "ai-advent-w4-d1==0.1.0",
+    "anyio>=4.16,<5",
+    "mcp==1.30.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9,<10", "pytest-bdd>=9,<10"]
+
+[project.scripts]
+agent18 = "day18.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
