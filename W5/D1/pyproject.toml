@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-advent-w5-d1"
+version = "0.1.0"
+description = "Compare fixed and structured chunking on a local document index"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "pytest-bdd>=8,<10"]
+
+[project.scripts]
+agent21 = "rag21.index:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

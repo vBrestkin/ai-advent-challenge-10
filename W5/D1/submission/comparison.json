@@ -1,0 +1,44 @@
+{
+  "model": "qwen3-embedding:0.6b",
+  "documents": 14,
+  "source_words": 5594,
+  "pages_at_250_words": 22.38,
+  "target_words": 96,
+  "fixed_overlap_words": 24,
+  "strategies": {
+    "fixed": {
+      "chunks": 85,
+      "words_min": 28,
+      "words_max": 96,
+      "words_mean": 91.4,
+      "broken": {
+        "sentence": 65,
+        "function": 2,
+        "code": 0,
+        "table": 34,
+        "list": 18
+      },
+      "any_break": 81,
+      "contextless": 68,
+      "index_file": "fixed.sqlite3",
+      "size_bytes": 516096
+    },
+    "structure": {
+      "chunks": 98,
+      "words_min": 42,
+      "words_max": 121,
+      "words_mean": 61.89,
+      "broken": {
+        "sentence": 0,
+        "function": 0,
+        "code": 0,
+        "table": 0,
+        "list": 0
+      },
+      "any_break": 0,
+      "contextless": 0,
+      "index_file": "structure.sqlite3",
+      "size_bytes": 532480
+    }
+  }
+}
