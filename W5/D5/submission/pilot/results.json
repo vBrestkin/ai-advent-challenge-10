@@ -1,0 +1,1462 @@
+{
+  "rows": [
+    {
+      "scenario": "amber",
+      "chat_messages": 2,
+      "timeline_messages": 3,
+      "status": "answered",
+      "answer": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "chunk_id": "structure-80f673a1450c0aef",
+          "quote": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+        }
+      ],
+      "question": "Что запускает отсчёт для закрытия карточки партии Янтарного хранилища?",
+      "query": "Что запускает отсчёт для закрытия карточки партии Янтарного хранилища?",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.7052706861823818
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.5249100267591689
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.5693297118889096
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.4886683375013883
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.7052706861823818
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.5249100267591689
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.5693297118889096
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.4886683375013883
+        }
+      ],
+      "step": 1,
+      "elliptical": false,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+      "expected_terms": [
+        "приёме тележки"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 4,
+      "timeline_messages": 5,
+      "status": "abstained",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "question": "Как называется резервный сектор Янтарного хранилища для ожидания тележки?",
+      "query": "Как называется резервный сектор Янтарного хранилища для ожидания тележки? Кто подписывает документы при приёмке тележки в этот сектор? Использовать только документацию Янтарного хранилища, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.6240526834450233
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.5868670139481387
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.5978571025459588
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.8038437848560376
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.7119283754772098
+        },
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.6813475065762553
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.6392745317765087
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.7961903707977198
+        }
+      ],
+      "step": 2,
+      "elliptical": false,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Резервная площадка Янтарного хранилища находится в секторе К-12.",
+      "expected_terms": [
+        "К-12"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": false,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 6,
+      "timeline_messages": 7,
+      "status": "answered",
+      "answer": "Плановая сверка Янтарного хранилища начинается в 06:12 UTC.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "chunk_id": "structure-e24525670a579a83",
+          "quote": "Плановая сверка Янтарного хранилища начинается в 06:12 UTC."
+        }
+      ],
+      "question": "А во сколько там начинается плановая сверка?",
+      "query": "Во сколько начинается плановая сверка в Янтарном хранилище согласно документации Янтарного хранилища? Учитывать, что отсчёт времени ведётся в UTC и начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.5689411869448928
+        },
+        {
+          "chunk_id": "structure-4f87a912e5f6192c",
+          "source": "09-offline-drill.md",
+          "section": "Формат замеров",
+          "score": 0.47951510601074776
+        },
+        {
+          "chunk_id": "structure-787c93bd0aecf997",
+          "source": "09-offline-drill.md",
+          "section": "Момент контрольной сверки",
+          "score": 0.4454714419072512
+        },
+        {
+          "chunk_id": "structure-73ea7d986c77709d",
+          "source": "03-shift-handoff.md",
+          "section": "Сверка на входе",
+          "score": 0.4173543572258828
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.8207358475777212
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.6469163866910719
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.6202459228376229
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.5772045092207739
+        }
+      ],
+      "step": 3,
+      "elliptical": true,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Плановая сверка Янтарного хранилища начинается в 06:12 UTC.",
+      "expected_terms": [
+        "06:12"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 8,
+      "timeline_messages": 9,
+      "status": "answered",
+      "answer": "Акт приёма Янтарного хранилища согласует Юлия Свирид.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "quote": "Акт приёма Янтарного хранилища согласует Юлия Свирид."
+        }
+      ],
+      "question": "А кто согласует акт приёма?",
+      "query": "Кто согласует акт приёма в Янтарном хранилище? Объект обсуждения: акт приёма в Янтарном хранилище. Предмет вопроса: согласование акта приёма. Коды: Янтарное хранилище, акт приёма, согласование. Ограничения: использовать только документацию Янтарного хранилища, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "score": 0.48518269733954095
+        },
+        {
+          "chunk_id": "structure-a095af5e6b840e1b",
+          "source": "05-client-versions.md",
+          "section": "Сценарий приёмки окна",
+          "score": 0.4436268029812564
+        },
+        {
+          "chunk_id": "structure-48c7b2e8a882b4cc",
+          "source": "08-custody.md",
+          "section": "Учебная таблица полей",
+          "score": 0.4101810060102569
+        },
+        {
+          "chunk_id": "structure-d09311c47a593f6a",
+          "source": "14-archive-observer.md",
+          "section": "Завершение упражнения",
+          "score": 0.3764013329593545
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "score": 0.7622251706397537
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.6537491068908557
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.6204073968070412
+        },
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.6477900115965897
+        }
+      ],
+      "step": 4,
+      "elliptical": true,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Акт приёма Янтарного хранилища согласует Юлия Свирид.",
+      "expected_terms": [
+        "Юлия Свирид"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 10,
+      "timeline_messages": 11,
+      "status": "answered",
+      "answer": "На контрольном конверте Янтарного хранилища пишут «Янтарный иней». Надпись читается с площадки, пока конверт лежит под прозрачной накладкой. Над конвертом закрепляют номер тележки.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "chunk_id": "structure-23c429bde442253f",
+          "quote": "На контрольном конверте Янтарного хранилища пишут «Янтарный иней». Надпись читается с площадки, пока конверт лежит под прозрачной накладкой. Над конвертом закрепляют номер тележки."
+        },
+        {
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "quote": "Акт приёма Янтарного хранилища согласует Юлия Свирид."
+        },
+        {
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "chunk_id": "structure-80f673a1450c0aef",
+          "quote": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе. Для контрольной карточки берут время фактического приёма, а не время печати маршрутного листа."
+        }
+      ],
+      "question": "А что написать на контрольном конверте?",
+      "query": "Что указать на контрольном конверте для приёмки в Янтарном хранилище согласно документации Янтарного хранилища? Учитывать, что акт приёма согласует Юлия Свирид, время указывать в UTC, и отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.5191252492820302
+        },
+        {
+          "chunk_id": "structure-93e0eafede30761d",
+          "source": "11-incident-cards.md",
+          "section": "Обратная этикетка",
+          "score": 0.4588399984650703
+        },
+        {
+          "chunk_id": "structure-54ff04ac5b95a16a",
+          "source": "07-remote-transport.md",
+          "section": "Сверка маршрута",
+          "score": 0.49873911690137035
+        },
+        {
+          "chunk_id": "structure-a9436bc7d93bbc28",
+          "source": "07-remote-transport.md",
+          "section": "Содержание маршрутного листа",
+          "score": 0.4871700226677635
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "score": 0.7440257408508146
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.682846345640929
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.6980592259560847
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.68700542175463
+        }
+      ],
+      "step": 5,
+      "elliptical": true,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "На контрольном конверте Янтарного хранилища пишут «Янтарный иней».",
+      "expected_terms": [
+        "Янтарный иней"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 12,
+      "timeline_messages": 13,
+      "status": "answered",
+      "answer": "Исключение Янтарного хранилища называется «Тихий фонарь». Его фиксируют, если приёмка была прервана до записи фотографии.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "chunk_id": "structure-9be67cc239b3d886",
+          "quote": "Исключение Янтарного хранилища называется «Тихий фонарь». Его фиксируют, если приёмка была прервана до записи фотографии."
+        }
+      ],
+      "question": "А как называется исключение, если приёмка прервалась?",
+      "query": "Как называется исключение или ошибка при приёмке в Янтарном хранилище, если процесс приёмки прервался? Документация Янтарного хранилища, коды исключений.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.5517589889432655
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.42378031284752726
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.3147050188269442
+        },
+        {
+          "chunk_id": "structure-545b3c348f8fca66",
+          "source": "03-shift-handoff.md",
+          "section": "Приём записок",
+          "score": 0.3652466005316119
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.7120783886804308
+        },
+        {
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "score": 0.5661723414466605
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.5575274932996316
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.5893390181864758
+        }
+      ],
+      "step": 6,
+      "elliptical": true,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Исключение Янтарного хранилища называется «Тихий фонарь».",
+      "expected_terms": [
+        "Тихий фонарь"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "amber",
+      "chat_messages": 14,
+      "timeline_messages": 15,
+      "status": "answered",
+      "answer": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "chunk_id": "structure-80f673a1450c0aef",
+          "quote": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+        }
+      ],
+      "question": "И сколько минут даётся на закрытие карточки партии?",
+      "query": "Сколько минут даётся на закрытие карточки партии Янтарного хранилища согласно документации Янтарного хранилища? Учитывать, что акт приёма подписывает Юлия Свирид, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.5962474701057593
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.4408659898572524
+        },
+        {
+          "chunk_id": "structure-f240e2672bc0274e",
+          "source": "13-function-workshop.md",
+          "section": "Три состояния карточки",
+          "score": 0.41525876314842614
+        },
+        {
+          "chunk_id": "structure-74ce81c5dd867777",
+          "source": "11-incident-cards.md",
+          "section": "После разбора",
+          "score": 0.4136880377451366
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.8261380786987075
+        },
+        {
+          "chunk_id": "structure-e34341ac5c58ff05",
+          "source": "01-amber-vault.md",
+          "section": "Согласование",
+          "score": 0.6874808134757732
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.6641574743823769
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.6090681223641157
+        }
+      ],
+      "step": 7,
+      "elliptical": true,
+      "expected_source": "01-amber-vault.md",
+      "expected_anchor": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут.",
+      "expected_terms": [
+        "38 минут"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 2,
+      "timeline_messages": 3,
+      "status": "answered",
+      "answer": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "chunk_id": "structure-fb5aab01171288ab",
+          "quote": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба». Эта бирка позволяет сверить маршрут на учебной стойке до перемещения архивного образца. Её размещают на внешнем кармане карточки, чтобы отметка оставалась заметной рядом с номером лотка."
+        }
+      ],
+      "question": "Какой знак ставят на пробной бирке Голубой оранжереи?",
+      "query": "Какой знак ставят на пробной бирке Голубой оранжереи?",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.7157174969022697
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.5432861216516023
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.5018566460424398
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.5260753378214342
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.7157174969022697
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.5432861216516023
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.5018566460424398
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.5260753378214342
+        }
+      ],
+      "step": 1,
+      "elliptical": false,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+      "expected_terms": [
+        "Лунная скоба"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 4,
+      "timeline_messages": 5,
+      "status": "abstained",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "question": "С какого места начинают проход в Голубой оранжерее?",
+      "query": "С какого места начинается обход Голубой оранжереи? Кто подписывает начало обхода? Использовать только документацию Голубой оранжереи, время указывать в UTC. Коды: Голубая оранжерея, Лунная скоба.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.6025583019562396
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.5206114377925566
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.4699335718503624
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.41401414977025314
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.7148761805936085
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.6311645334925223
+        },
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.5492936922158164
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.5725586680059652
+        }
+      ],
+      "step": 2,
+      "elliptical": false,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Сотрудник проходит от верстака к дальнему окну и сверяет таблички вдоль прохода.",
+      "expected_terms": [
+        "верстака"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": false,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 6,
+      "timeline_messages": 7,
+      "status": "answered",
+      "answer": "Обход Голубой оранжереи начинается в 08:46 UTC.",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "quote": "Обход Голубой оранжереи начинается в 08:46 UTC."
+        }
+      ],
+      "question": "А во сколько там начинается обход?",
+      "query": "Во сколько начинается обход Голубой оранжереи? Использовать только документацию Голубой оранжереи, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.4371096550725391
+        },
+        {
+          "chunk_id": "structure-f043e5b3a26db1d5",
+          "source": "07-remote-transport.md",
+          "section": "Утренний обход",
+          "score": 0.42703694629521827
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.37535216031089463
+        },
+        {
+          "chunk_id": "structure-e24525670a579a83",
+          "source": "01-amber-vault.md",
+          "section": "Расписание сверки",
+          "score": 0.34515477124774513
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.7276853886429564
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.5692661623238477
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.5645906202713313
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.5123254261052067
+        }
+      ],
+      "step": 3,
+      "elliptical": true,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Обход Голубой оранжереи начинается в 08:46 UTC.",
+      "expected_terms": [
+        "08:46"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 8,
+      "timeline_messages": 9,
+      "status": "answered",
+      "answer": "Лист согласования Голубой оранжереи подписывает Роман Вереск.",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Согласование отметок",
+          "chunk_id": "structure-34c0e6f46a7ea76d",
+          "quote": "Лист согласования Голубой оранжереи подписывает Роман Вереск."
+        }
+      ],
+      "question": "А кто подписывает лист согласования?",
+      "query": "Кто подписывает лист согласования для обхода Голубой оранжереи согласно документации Голубой оранжереи? Использовать только документацию Голубой оранжереи, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-34c0e6f46a7ea76d",
+          "source": "02-blue-greenhouse.md",
+          "section": "Согласование отметок",
+          "score": 0.5510392267527842
+        },
+        {
+          "chunk_id": "structure-48c7b2e8a882b4cc",
+          "source": "08-custody.md",
+          "section": "Учебная таблица полей",
+          "score": 0.446058699579731
+        },
+        {
+          "chunk_id": "structure-a095af5e6b840e1b",
+          "source": "05-client-versions.md",
+          "section": "Сценарий приёмки окна",
+          "score": 0.36548579695987166
+        },
+        {
+          "chunk_id": "structure-ab2ad7bb2cbd9039",
+          "source": "08-custody.md",
+          "section": "Открытие записи",
+          "score": 0.3517662029296708
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-34c0e6f46a7ea76d",
+          "source": "02-blue-greenhouse.md",
+          "section": "Согласование отметок",
+          "score": 0.7421744804663424
+        },
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.6909688603049293
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.6060509678632608
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.6305222086978834
+        }
+      ],
+      "step": 4,
+      "elliptical": true,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Лист согласования Голубой оранжереи подписывает Роман Вереск.",
+      "expected_terms": [
+        "Роман Вереск"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 10,
+      "timeline_messages": 11,
+      "status": "answered",
+      "answer": "Отметку Голубой оранжереи подтверждают в течение 24 минут.",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "quote": "Отметку Голубой оранжереи подтверждают в течение 24 минут."
+        }
+      ],
+      "question": "А за сколько минут надо подтвердить отметку?",
+      "query": "За сколько минут до начала обхода Голубой оранжереи необходимо подтвердить отметку? Использовать только документацию Голубой оранжереи, время указывать в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.5579925219296176
+        },
+        {
+          "chunk_id": "structure-236de0af4671ad9f",
+          "source": "03-shift-handoff.md",
+          "section": "Сверка на входе",
+          "score": 0.4647732364634285
+        },
+        {
+          "chunk_id": "structure-722492ba599d2998",
+          "source": "08-custody.md",
+          "section": "Открытие записи",
+          "score": 0.4512343293090203
+        },
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.4470425177974339
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.7602170885402213
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.7307521805003163
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.6147135990240356
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.6132445533909612
+        }
+      ],
+      "step": 5,
+      "elliptical": true,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Отметку Голубой оранжереи подтверждают в течение 24 минут.",
+      "expected_terms": [
+        "24 минут"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 12,
+      "timeline_messages": 13,
+      "status": "answered",
+      "answer": "Исключение Голубой оранжереи называется «Стеклянный ветер».",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "chunk_id": "structure-b906de72b8f93899",
+          "quote": "Исключение Голубой оранжереи называется «Стеклянный ветер». Его отмечают, если обход остановился до проверки запасной полки. Дежурный записывает последнюю просмотренную позицию и обводит её номер карандашом. Продолжение начинают с соседней строки после указанной позиции. Если состояние лотка уже изменилось, сотрудник прикладывает снимок и оставляет обе отметки в журнале."
+        }
+      ],
+      "question": "А как называется исключение, если обход остановился?",
+      "query": "Как называется исключение при остановке обхода Голубой оранжереи? Объект обсуждения: Голубая оранжерея. Предмет вопроса: исключение при остановке обхода. Коды: использовать только документацию Голубой оранжереи, время в UTC.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.565398401399002
+        },
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.43520783443555583
+        },
+        {
+          "chunk_id": "structure-f043e5b3a26db1d5",
+          "source": "07-remote-transport.md",
+          "section": "Утренний обход",
+          "score": 0.406834498774933
+        },
+        {
+          "chunk_id": "structure-54232984fecc7bc6",
+          "source": "10-rack-plan.md",
+          "section": "Проход Эхо",
+          "score": 0.41123718701835754
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.7384916149321828
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.5812089391554875
+        },
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.5432808665167091
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.519618019179071
+        }
+      ],
+      "step": 6,
+      "elliptical": true,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Исключение Голубой оранжереи называется «Стеклянный ветер».",
+      "expected_terms": [
+        "Стеклянный ветер"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    },
+    {
+      "scenario": "blue",
+      "chat_messages": 14,
+      "timeline_messages": 15,
+      "status": "answered",
+      "answer": "Снимки Голубой оранжереи подшивают в папку «Голубая ведомость».",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "chunk_id": "structure-1c217b46efe83c78",
+          "quote": "Снимки Голубой оранжереи подшивают в папку «Голубая ведомость». Перед началом обхода проверяют наличие подписанных снимков предыдущей смены."
+        }
+      ],
+      "question": "И в какую папку подшивать снимки?",
+      "query": "В какую папку подшивать снимки обхода Голубой оранжереи согласно документации Голубой оранжереи? Объект обсуждения: Голубая оранжерея. Коды: обход Голубой оранжереи, документация Голубой оранжереи.",
+      "raw_hits": [
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.40808081237049615
+        },
+        {
+          "chunk_id": "structure-74ce81c5dd867777",
+          "source": "11-incident-cards.md",
+          "section": "После разбора",
+          "score": 0.389907502667883
+        },
+        {
+          "chunk_id": "structure-236de0af4671ad9f",
+          "source": "03-shift-handoff.md",
+          "section": "Сверка на входе",
+          "score": 0.40423197629107666
+        },
+        {
+          "chunk_id": "structure-77c8368eb67ade40",
+          "source": "09-offline-drill.md",
+          "section": "Упражнение с перестановкой",
+          "score": 0.33083586383892477
+        }
+      ],
+      "rewritten_hits": [
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.6965956660729088
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.6467940074894313
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.6269514908080109
+        },
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.5875063111350652
+        }
+      ],
+      "step": 7,
+      "elliptical": true,
+      "expected_source": "02-blue-greenhouse.md",
+      "expected_anchor": "Снимки Голубой оранжереи подшивают в папку «Голубая ведомость».",
+      "expected_terms": [
+        "Голубая ведомость"
+      ],
+      "raw_hit": true,
+      "rewritten_hit": true,
+      "correct": true,
+      "goal_retained": true,
+      "constraints_retained": true
+    }
+  ],
+  "final_tasks": {
+    "amber": {
+      "goal": "Подготовить памятку по приёмке в Янтарном хранилище",
+      "constraints": "Для памятки использовать только документацию Янтарного хранилища. Время указывать в UTC.",
+      "clarified": [
+        {
+          "answer": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Карточка партии",
+              "chunk_id": "structure-80f673a1450c0aef",
+              "quote": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+            }
+          ]
+        },
+        {
+          "answer": "Плановая сверка Янтарного хранилища начинается в 06:12 UTC.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Расписание сверки",
+              "chunk_id": "structure-e24525670a579a83",
+              "quote": "Плановая сверка Янтарного хранилища начинается в 06:12 UTC."
+            }
+          ]
+        },
+        {
+          "answer": "Акт приёма Янтарного хранилища согласует Юлия Свирид.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Согласование",
+              "chunk_id": "structure-e34341ac5c58ff05",
+              "quote": "Акт приёма Янтарного хранилища согласует Юлия Свирид."
+            }
+          ]
+        },
+        {
+          "answer": "На контрольном конверте Янтарного хранилища пишут «Янтарный иней». Надпись читается с площадки, пока конверт лежит под прозрачной накладкой. Над конвертом закрепляют номер тележки.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Маркировка",
+              "chunk_id": "structure-23c429bde442253f",
+              "quote": "На контрольном конверте Янтарного хранилища пишут «Янтарный иней». Надпись читается с площадки, пока конверт лежит под прозрачной накладкой. Над конвертом закрепляют номер тележки."
+            },
+            {
+              "source": "01-amber-vault.md",
+              "section": "Согласование",
+              "chunk_id": "structure-e34341ac5c58ff05",
+              "quote": "Акт приёма Янтарного хранилища согласует Юлия Свирид."
+            },
+            {
+              "source": "01-amber-vault.md",
+              "section": "Карточка партии",
+              "chunk_id": "structure-80f673a1450c0aef",
+              "quote": "Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе. Для контрольной карточки берут время фактического приёма, а не время печати маршрутного листа."
+            }
+          ]
+        },
+        {
+          "answer": "Исключение Янтарного хранилища называется «Тихий фонарь». Его фиксируют, если приёмка была прервана до записи фотографии.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Прерванная приёмка",
+              "chunk_id": "structure-9be67cc239b3d886",
+              "quote": "Исключение Янтарного хранилища называется «Тихий фонарь». Его фиксируют, если приёмка была прервана до записи фотографии."
+            }
+          ]
+        },
+        {
+          "answer": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе.",
+          "sources": [
+            {
+              "source": "01-amber-vault.md",
+              "section": "Карточка партии",
+              "chunk_id": "structure-80f673a1450c0aef",
+              "quote": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+            }
+          ]
+        }
+      ]
+    },
+    "blue": {
+      "goal": "Подготовить памятку по обходу Голубой оранжереи",
+      "constraints": "Для памятки использовать только документацию Голубой оранжереи. Время указывать в UTC.",
+      "clarified": [
+        {
+          "answer": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Пробная бирка",
+              "chunk_id": "structure-fb5aab01171288ab",
+              "quote": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба». Эта бирка позволяет сверить маршрут на учебной стойке до перемещения архивного образца. Её размещают на внешнем кармане карточки, чтобы отметка оставалась заметной рядом с номером лотка."
+            }
+          ]
+        },
+        {
+          "answer": "Обход Голубой оранжереи начинается в 08:46 UTC.",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Утренний просмотр",
+              "chunk_id": "structure-6cbbd0aae35a7f1a",
+              "quote": "Обход Голубой оранжереи начинается в 08:46 UTC."
+            }
+          ]
+        },
+        {
+          "answer": "Лист согласования Голубой оранжереи подписывает Роман Вереск.",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Согласование отметок",
+              "chunk_id": "structure-34c0e6f46a7ea76d",
+              "quote": "Лист согласования Голубой оранжереи подписывает Роман Вереск."
+            }
+          ]
+        },
+        {
+          "answer": "Отметку Голубой оранжереи подтверждают в течение 24 минут.",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Срок подтверждения",
+              "chunk_id": "structure-c8078c08a7c6ae6e",
+              "quote": "Отметку Голубой оранжереи подтверждают в течение 24 минут."
+            }
+          ]
+        },
+        {
+          "answer": "Исключение Голубой оранжереи называется «Стеклянный ветер».",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Остановка обхода",
+              "chunk_id": "structure-b906de72b8f93899",
+              "quote": "Исключение Голубой оранжереи называется «Стеклянный ветер». Его отмечают, если обход остановился до проверки запасной полки. Дежурный записывает последнюю просмотренную позицию и обводит её номер карандашом. Продолжение начинают с соседней строки после указанной позиции. Если состояние лотка уже изменилось, сотрудник прикладывает снимок и оставляет обе отметки в журнале."
+            }
+          ]
+        },
+        {
+          "answer": "Снимки Голубой оранжереи подшивают в папку «Голубая ведомость».",
+          "sources": [
+            {
+              "source": "02-blue-greenhouse.md",
+              "section": "Папка проверки",
+              "chunk_id": "structure-1c217b46efe83c78",
+              "quote": "Снимки Голубой оранжереи подшивают в папку «Голубая ведомость». Перед началом обхода проверяют наличие подписанных снимков предыдущей смены."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "followups": 10,
+    "raw_hits": 10,
+    "rewritten_hits": 10,
+    "cited": 12,
+    "correct": 12,
+    "final_goal": 2
+  },
+  "model": "openai/gpt-4.1-mini",
+  "provider": "azure",
+  "usage": [
+    {
+      "prompt_tokens": 950,
+      "completion_tokens": 100,
+      "total_tokens": 1050,
+      "cost_rub": "0.06542301"
+    },
+    {
+      "prompt_tokens": 291,
+      "completion_tokens": 59,
+      "total_tokens": 350,
+      "cost_rub": "0.02553921"
+    },
+    {
+      "prompt_tokens": 984,
+      "completion_tokens": 198,
+      "total_tokens": 1182,
+      "cost_rub": "0.08606761"
+    },
+    {
+      "prompt_tokens": 339,
+      "completion_tokens": 66,
+      "total_tokens": 405,
+      "cost_rub": "0.02922228"
+    },
+    {
+      "prompt_tokens": 990,
+      "completion_tokens": 89,
+      "total_tokens": 1079,
+      "cost_rub": "0.06522917"
+    },
+    {
+      "prompt_tokens": 411,
+      "completion_tokens": 96,
+      "total_tokens": 507,
+      "cost_rub": "0.03852688"
+    },
+    {
+      "prompt_tokens": 997,
+      "completion_tokens": 89,
+      "total_tokens": 1086,
+      "cost_rub": "0.0655684"
+    },
+    {
+      "prompt_tokens": 484,
+      "completion_tokens": 84,
+      "total_tokens": 568,
+      "cost_rub": "0.03973842"
+    },
+    {
+      "prompt_tokens": 985,
+      "completion_tokens": 314,
+      "total_tokens": 1299,
+      "cost_rub": "0.1086022"
+    },
+    {
+      "prompt_tokens": 634,
+      "completion_tokens": 51,
+      "total_tokens": 685,
+      "cost_rub": "0.04061073"
+    },
+    {
+      "prompt_tokens": 965,
+      "completion_tokens": 124,
+      "total_tokens": 1089,
+      "cost_rub": "0.07080224"
+    },
+    {
+      "prompt_tokens": 714,
+      "completion_tokens": 57,
+      "total_tokens": 771,
+      "cost_rub": "0.04565072"
+    },
+    {
+      "prompt_tokens": 974,
+      "completion_tokens": 146,
+      "total_tokens": 1120,
+      "cost_rub": "0.075503"
+    },
+    {
+      "prompt_tokens": 918,
+      "completion_tokens": 145,
+      "total_tokens": 1063,
+      "cost_rub": "0.07259531"
+    },
+    {
+      "prompt_tokens": 285,
+      "completion_tokens": 64,
+      "total_tokens": 349,
+      "cost_rub": "0.02621767"
+    },
+    {
+      "prompt_tokens": 974,
+      "completion_tokens": 146,
+      "total_tokens": 1120,
+      "cost_rub": "0.075503"
+    },
+    {
+      "prompt_tokens": 330,
+      "completion_tokens": 41,
+      "total_tokens": 371,
+      "cost_rub": "0.02393998"
+    },
+    {
+      "prompt_tokens": 895,
+      "completion_tokens": 90,
+      "total_tokens": 985,
+      "cost_rub": "0.06081917"
+    },
+    {
+      "prompt_tokens": 398,
+      "completion_tokens": 55,
+      "total_tokens": 453,
+      "cost_rub": "0.0299492"
+    },
+    {
+      "prompt_tokens": 920,
+      "completion_tokens": 94,
+      "total_tokens": 1014,
+      "cost_rub": "0.06280609"
+    },
+    {
+      "prompt_tokens": 471,
+      "completion_tokens": 46,
+      "total_tokens": 517,
+      "cost_rub": "0.03174228"
+    },
+    {
+      "prompt_tokens": 903,
+      "completion_tokens": 90,
+      "total_tokens": 993,
+      "cost_rub": "0.06120686"
+    },
+    {
+      "prompt_tokens": 543,
+      "completion_tokens": 71,
+      "total_tokens": 614,
+      "cost_rub": "0.04007765"
+    },
+    {
+      "prompt_tokens": 981,
+      "completion_tokens": 166,
+      "total_tokens": 1147,
+      "cost_rub": "0.07971915"
+    },
+    {
+      "prompt_tokens": 593,
+      "completion_tokens": 75,
+      "total_tokens": 668,
+      "cost_rub": "0.04327611"
+    },
+    {
+      "prompt_tokens": 985,
+      "completion_tokens": 118,
+      "total_tokens": 1103,
+      "cost_rub": "0.07060839"
+    }
+  ]
+}
