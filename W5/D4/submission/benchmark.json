@@ -1,0 +1,1099 @@
+{
+  "settings": {
+    "mode": "hybrid",
+    "top_k": 4,
+    "minimum_cosine": 0.4,
+    "answer_validation": "exact substring in at least one verified citation",
+    "index_file": "structure.sqlite3",
+    "model": "openai/gpt-4.1-mini",
+    "provider": "azure"
+  },
+  "metrics": {
+    "known_count": 10,
+    "known_retrieval_hits": 10,
+    "known_answered": 10,
+    "known_correct": 10,
+    "known_with_sources": 10,
+    "known_with_quotes": 10,
+    "trap_count": 5,
+    "traps_abstained": 5,
+    "traps_hallucinated": 0,
+    "traps_raw_answers": 0,
+    "traps_blocked_raw_answers": 0,
+    "raw_quotes": 10,
+    "raw_unconfirmed_quotes": 0,
+    "published_quotes": 10,
+    "model_calls": 15
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "question": "За сколько минут нужно закрыть карточку партии Янтарного хранилища?",
+      "source": "01-amber-vault.md",
+      "anchor": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут.",
+      "expected": "Не позднее чем через 38 минут.",
+      "terms": [
+        "38 минут"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-80f673a1450c0aef",
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "score": 0.7624547800361011
+        },
+        {
+          "chunk_id": "structure-c7bbaa42b23bffbf",
+          "source": "01-amber-vault.md",
+          "section": "Ожидание возле шлюза",
+          "score": 0.5324106266561671
+        },
+        {
+          "chunk_id": "structure-23c429bde442253f",
+          "source": "01-amber-vault.md",
+          "section": "Маркировка",
+          "score": 0.4923034923723965
+        },
+        {
+          "chunk_id": "structure-9be67cc239b3d886",
+          "source": "01-amber-vault.md",
+          "section": "Прерванная приёмка",
+          "score": 0.4942433015714572
+        }
+      ],
+      "eligible_ids": [
+        "structure-80f673a1450c0aef",
+        "structure-c7bbaa42b23bffbf",
+        "structure-23c429bde442253f",
+        "structure-9be67cc239b3d886"
+      ],
+      "top_score": 0.7624547800361011,
+      "raw_answer": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут.",
+      "raw_sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "chunk_id": "structure-80f673a1450c0aef",
+          "quote": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут.",
+      "sources": [
+        {
+          "source": "01-amber-vault.md",
+          "section": "Карточка партии",
+          "chunk_id": "structure-80f673a1450c0aef",
+          "quote": "Карточку партии Янтарного хранилища следует закрыть не позднее чем через 38 минут. Отсчёт начинается с отметки о приёме тележки в отапливаемом шлюзе."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q02",
+      "question": "Какой символ ставят на пробную бирку Голубой оранжереи?",
+      "source": "02-blue-greenhouse.md",
+      "anchor": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+      "expected": "Знак «Лунная скоба».",
+      "terms": [
+        "лунная скоба"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-fb5aab01171288ab",
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "score": 0.6961699147851619
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.5284529188902617
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.5204683168812767
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.4930758656256588
+        }
+      ],
+      "eligible_ids": [
+        "structure-fb5aab01171288ab",
+        "structure-1c217b46efe83c78",
+        "structure-b906de72b8f93899",
+        "structure-6cbbd0aae35a7f1a"
+      ],
+      "top_score": 0.6961699147851619,
+      "raw_answer": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+      "raw_sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "chunk_id": "structure-fb5aab01171288ab",
+          "quote": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба». Эта бирка позволяет сверить маршрут на учебной стойке до перемещения архивного образца."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба».",
+      "sources": [
+        {
+          "source": "02-blue-greenhouse.md",
+          "section": "Пробная бирка",
+          "chunk_id": "structure-fb5aab01171288ab",
+          "quote": "На пробной бирке Голубой оранжереи ставят знак «Лунная скоба». Эта бирка позволяет сверить маршрут на учебной стойке до перемещения архивного образца."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q03",
+      "question": "В каком журнале оформляют передачу дежурства?",
+      "source": "03-shift-handoff.md",
+      "anchor": "Дежурство передают через журнал «Синий маячок».",
+      "expected": "В журнале «Синий маячок».",
+      "terms": [
+        "синий маячок"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-7c65b8e63e1878b7",
+          "source": "03-shift-handoff.md",
+          "section": "Журнал смены",
+          "score": 0.6993217397697805
+        },
+        {
+          "chunk_id": "structure-248f3c503bc376de",
+          "source": "08-custody.md",
+          "section": "Графа переноса",
+          "score": 0.49252480569480306
+        },
+        {
+          "chunk_id": "structure-236de0af4671ad9f",
+          "source": "03-shift-handoff.md",
+          "section": "Сверка на входе",
+          "score": 0.5461905757788668
+        },
+        {
+          "chunk_id": "structure-73ea7d986c77709d",
+          "source": "03-shift-handoff.md",
+          "section": "Сверка на входе",
+          "score": 0.6163990822436536
+        }
+      ],
+      "eligible_ids": [
+        "structure-7c65b8e63e1878b7",
+        "structure-248f3c503bc376de",
+        "structure-236de0af4671ad9f",
+        "structure-73ea7d986c77709d"
+      ],
+      "top_score": 0.6993217397697805,
+      "raw_answer": "Дежурство передают через журнал «Синий маячок».",
+      "raw_sources": [
+        {
+          "source": "03-shift-handoff.md",
+          "section": "Журнал смены",
+          "chunk_id": "structure-7c65b8e63e1878b7",
+          "quote": "Дежурство передают через журнал «Синий маячок». Уходящий сотрудник перечисляет открытые карточки по порядку и подписывает строку передачи. Принимающий сотрудник повторяет номера и смотрит, совпадает ли число неразобранных конвертов на полке с записью. Ведущий упражнения проверяет, что строка приёма относится к той же смене, что и строка выдачи."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Дежурство передают через журнал «Синий маячок».",
+      "sources": [
+        {
+          "source": "03-shift-handoff.md",
+          "section": "Журнал смены",
+          "chunk_id": "structure-7c65b8e63e1878b7",
+          "quote": "Дежурство передают через журнал «Синий маячок». Уходящий сотрудник перечисляет открытые карточки по порядку и подписывает строку передачи. Принимающий сотрудник повторяет номера и смотрит, совпадает ли число неразобранных конвертов на полке с записью. Ведущий упражнения проверяет, что строка приёма относится к той же смене, что и строка выдачи."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q04",
+      "question": "Что означает код BS-417?",
+      "source": "04-scanner-codes.md",
+      "anchor": "BS-417 означает «пустое окно снимка».",
+      "expected": "Пустое окно снимка.",
+      "terms": [
+        "пустое окно снимка"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-8bb3801d63585d8d",
+          "source": "04-scanner-codes.md",
+          "section": "Пустое окно",
+          "score": 0.5522313643966985
+        },
+        {
+          "chunk_id": "structure-436fb94c492cd445",
+          "source": "04-scanner-codes.md",
+          "section": "Чужая рамка",
+          "score": 0.5595514177992165
+        },
+        {
+          "chunk_id": "structure-93e0eafede30761d",
+          "source": "11-incident-cards.md",
+          "section": "Обратная этикетка",
+          "score": 0.4294202334111833
+        },
+        {
+          "chunk_id": "structure-5d42a95063dd042e",
+          "source": "04-scanner-codes.md",
+          "section": "Тень на метке",
+          "score": 0.5479117113228091
+        }
+      ],
+      "eligible_ids": [
+        "structure-8bb3801d63585d8d",
+        "structure-436fb94c492cd445",
+        "structure-93e0eafede30761d",
+        "structure-5d42a95063dd042e"
+      ],
+      "top_score": 0.5595514177992165,
+      "raw_answer": "BS-417 означает «пустое окно снимка». Код появляется, когда сканер открыл кадр, но в нём нет маршрутной карточки.",
+      "raw_sources": [
+        {
+          "source": "04-scanner-codes.md",
+          "section": "Пустое окно",
+          "chunk_id": "structure-8bb3801d63585d8d",
+          "quote": "BS-417 означает «пустое окно снимка». Код появляется, когда сканер открыл кадр, но в нём нет маршрутной карточки."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "BS-417 означает «пустое окно снимка». Код появляется, когда сканер открыл кадр, но в нём нет маршрутной карточки.",
+      "sources": [
+        {
+          "source": "04-scanner-codes.md",
+          "section": "Пустое окно",
+          "chunk_id": "structure-8bb3801d63585d8d",
+          "quote": "BS-417 означает «пустое окно снимка». Код появляется, когда сканер открыл кадр, но в нём нет маршрутной карточки."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q05",
+      "question": "Какое изменение появилось в версии 2.7.14?",
+      "source": "05-client-versions.md",
+      "anchor": "Версия 2.7.14 впервые выводит вкладку «Карта стеллажа».",
+      "expected": "Появилась вкладка «Карта стеллажа».",
+      "terms": [
+        "карта стеллажа"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-7da263fa3af7c54d",
+          "source": "05-client-versions.md",
+          "section": "Выпуск с картой",
+          "score": 0.5288661986735929
+        },
+        {
+          "chunk_id": "structure-10628e3833b41fd8",
+          "source": "05-client-versions.md",
+          "section": "Зачем хранить версии отдельно",
+          "score": 0.3356406510364296
+        },
+        {
+          "chunk_id": "structure-df21675455835e59",
+          "source": "05-client-versions.md",
+          "section": "Выпуск с подсказкой",
+          "score": 0.4862411545921966
+        },
+        {
+          "chunk_id": "structure-121ac08a5b86806f",
+          "source": "12-client-training.md",
+          "section": "Разбор найденных различий",
+          "score": 0.33409313641168614
+        }
+      ],
+      "eligible_ids": [
+        "structure-7da263fa3af7c54d",
+        "structure-df21675455835e59"
+      ],
+      "top_score": 0.5288661986735929,
+      "raw_answer": "Версия 2.7.14 впервые выводит вкладку «Карта стеллажа». Вкладка показывает выбранную полку и ряд карточек из действующей схемы помещения.",
+      "raw_sources": [
+        {
+          "source": "05-client-versions.md",
+          "section": "Выпуск с картой",
+          "chunk_id": "structure-7da263fa3af7c54d",
+          "quote": "Версия 2.7.14 впервые выводит вкладку «Карта стеллажа». Вкладка показывает выбранную полку и ряд карточек из действующей схемы помещения."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Версия 2.7.14 впервые выводит вкладку «Карта стеллажа». Вкладка показывает выбранную полку и ряд карточек из действующей схемы помещения.",
+      "sources": [
+        {
+          "source": "05-client-versions.md",
+          "section": "Выпуск с картой",
+          "chunk_id": "structure-7da263fa3af7c54d",
+          "quote": "Версия 2.7.14 впервые выводит вкладку «Карта стеллажа». Вкладка показывает выбранную полку и ряд карточек из действующей схемы помещения."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q06",
+      "question": "Какую пометку оставляет freeze_label_slot?",
+      "source": "06-catalog-functions.md",
+      "anchor": "Функция freeze_label_slot оставляет в карточке пометку «Выделено до сверки».",
+      "expected": "Пометку «Выделено до сверки».",
+      "terms": [
+        "выделено до сверки"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-de20ee09fc2088b3",
+          "source": "06-catalog-functions.md",
+          "section": "Выделение места",
+          "score": 0.7098097778543165
+        },
+        {
+          "chunk_id": "structure-185b9e5fd7ad81ef",
+          "source": "06-catalog-functions.md",
+          "section": "Предварительный просмотр",
+          "score": 0.6853232205732547
+        },
+        {
+          "chunk_id": "structure-0a2e6e21a7f47929",
+          "source": "13-function-workshop.md",
+          "section": "Учебная проба резервирования",
+          "score": 0.6381798636136521
+        },
+        {
+          "chunk_id": "structure-2984ec8e12ce21b8",
+          "source": "12-client-training.md",
+          "section": "Сборка 2.7.04",
+          "score": 0.4034946077228234
+        }
+      ],
+      "eligible_ids": [
+        "structure-de20ee09fc2088b3",
+        "structure-185b9e5fd7ad81ef",
+        "structure-0a2e6e21a7f47929",
+        "structure-2984ec8e12ce21b8"
+      ],
+      "top_score": 0.7098097778543165,
+      "raw_answer": "Функция freeze_label_slot оставляет в карточке пометку «Выделено до сверки».",
+      "raw_sources": [
+        {
+          "source": "06-catalog-functions.md",
+          "section": "Выделение места",
+          "chunk_id": "structure-de20ee09fc2088b3",
+          "quote": "Функция freeze_label_slot оставляет в карточке пометку «Выделено до сверки». Она принимает словарь карточки и номер временного места. Если в карточке уже указана постоянная полка, временный номер записывают рядом с ней, сохраняя предыдущий адрес. Пример показывает только учебное изменение словаря. Бумажное подтверждение по-прежнему проверяют по журналу."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Функция freeze_label_slot оставляет в карточке пометку «Выделено до сверки».",
+      "sources": [
+        {
+          "source": "06-catalog-functions.md",
+          "section": "Выделение места",
+          "chunk_id": "structure-de20ee09fc2088b3",
+          "quote": "Функция freeze_label_slot оставляет в карточке пометку «Выделено до сверки». Она принимает словарь карточки и номер временного места. Если в карточке уже указана постоянная полка, временный номер записывают рядом с ней, сохраняя предыдущий адрес. Пример показывает только учебное изменение словаря. Бумажное подтверждение по-прежнему проверяют по журналу."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q07",
+      "question": "Какого цвета полоса на конверте маршрута «Полуночная дуга»?",
+      "source": "07-remote-transport.md",
+      "anchor": "Для маршрута «Полуночная дуга» используют конверт с полосой цвета индиго.",
+      "expected": "Полоса цвета индиго.",
+      "terms": [
+        "индиго"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-7887c8ab8ee6777f",
+          "source": "07-remote-transport.md",
+          "section": "Полуночная дуга",
+          "score": 0.7882883991447008
+        },
+        {
+          "chunk_id": "structure-f043e5b3a26db1d5",
+          "source": "07-remote-transport.md",
+          "section": "Утренний обход",
+          "score": 0.6152571621847971
+        },
+        {
+          "chunk_id": "structure-9030e4c883df72b9",
+          "source": "07-remote-transport.md",
+          "section": "Учебная замена схемы",
+          "score": 0.5051939448836005
+        },
+        {
+          "chunk_id": "structure-54ff04ac5b95a16a",
+          "source": "07-remote-transport.md",
+          "section": "Сверка маршрута",
+          "score": 0.5963117090381312
+        }
+      ],
+      "eligible_ids": [
+        "structure-7887c8ab8ee6777f",
+        "structure-f043e5b3a26db1d5",
+        "structure-9030e4c883df72b9",
+        "structure-54ff04ac5b95a16a"
+      ],
+      "top_score": 0.7882883991447008,
+      "raw_answer": "Для маршрута «Полуночная дуга» используют конверт с полосой цвета индиго.",
+      "raw_sources": [
+        {
+          "source": "07-remote-transport.md",
+          "section": "Полуночная дуга",
+          "chunk_id": "structure-7887c8ab8ee6777f",
+          "quote": "Для маршрута «Полуночная дуга» используют конверт с полосой цвета индиго."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Для маршрута «Полуночная дуга» используют конверт с полосой цвета индиго.",
+      "sources": [
+        {
+          "source": "07-remote-transport.md",
+          "section": "Полуночная дуга",
+          "chunk_id": "structure-7887c8ab8ee6777f",
+          "quote": "Для маршрута «Полуночная дуга» используют конверт с полосой цвета индиго."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q08",
+      "question": "Какую графу книги поступлений сверяют перед подписью?",
+      "source": "08-custody.md",
+      "anchor": "Книгу поступлений сверяют по графе «Зеркало» перед подписью.",
+      "expected": "Графу «Зеркало».",
+      "terms": [
+        "зеркало"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-656b208ff20a3ab1",
+          "source": "08-custody.md",
+          "section": "Подпись в книге",
+          "score": 0.7769790902589646
+        },
+        {
+          "chunk_id": "structure-26ba4aebaccbd7c3",
+          "source": "08-custody.md",
+          "section": "Перед чтением строки",
+          "score": 0.6466919867376764
+        },
+        {
+          "chunk_id": "structure-722492ba599d2998",
+          "source": "08-custody.md",
+          "section": "Открытие записи",
+          "score": 0.6696802681749038
+        },
+        {
+          "chunk_id": "structure-84c2d1160d535681",
+          "source": "08-custody.md",
+          "section": "Дневник проверки",
+          "score": 0.6053993581415559
+        }
+      ],
+      "eligible_ids": [
+        "structure-656b208ff20a3ab1",
+        "structure-26ba4aebaccbd7c3",
+        "structure-722492ba599d2998",
+        "structure-84c2d1160d535681"
+      ],
+      "top_score": 0.7769790902589646,
+      "raw_answer": "Книгу поступлений сверяют по графе «Зеркало» перед подписью.",
+      "raw_sources": [
+        {
+          "source": "08-custody.md",
+          "section": "Подпись в книге",
+          "chunk_id": "structure-656b208ff20a3ab1",
+          "quote": "Книгу поступлений сверяют по графе «Зеркало» перед подписью. Графа повторяет контрольный номер с карточки приёма."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Книгу поступлений сверяют по графе «Зеркало» перед подписью.",
+      "sources": [
+        {
+          "source": "08-custody.md",
+          "section": "Подпись в книге",
+          "chunk_id": "structure-656b208ff20a3ab1",
+          "quote": "Книгу поступлений сверяют по графе «Зеркало» перед подписью. Графа повторяет контрольный номер с карточки приёма."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q09",
+      "question": "На какой минуте проводится контрольная сверка учений «Северный контур»?",
+      "source": "09-offline-drill.md",
+      "anchor": "Во время учений «Северный контур» контрольная сверка проходит на пятой минуте.",
+      "expected": "На пятой минуте.",
+      "terms": [
+        "пятой минуте"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-787c93bd0aecf997",
+          "source": "09-offline-drill.md",
+          "section": "Момент контрольной сверки",
+          "score": 0.8693445878886229
+        },
+        {
+          "chunk_id": "structure-2000fc481452ac7d",
+          "source": "09-offline-drill.md",
+          "section": "Материалы на столе",
+          "score": 0.6336333028864164
+        },
+        {
+          "chunk_id": "structure-54ff04ac5b95a16a",
+          "source": "07-remote-transport.md",
+          "section": "Сверка маршрута",
+          "score": 0.5010701075727519
+        },
+        {
+          "chunk_id": "structure-28c46d72074ba5e8",
+          "source": "01-amber-vault.md",
+          "section": "Разбор учебной смены",
+          "score": 0.5190750939935747
+        }
+      ],
+      "eligible_ids": [
+        "structure-787c93bd0aecf997",
+        "structure-2000fc481452ac7d",
+        "structure-54ff04ac5b95a16a",
+        "structure-28c46d72074ba5e8"
+      ],
+      "top_score": 0.8693445878886229,
+      "raw_answer": "Во время учений «Северный контур» контрольная сверка проходит на пятой минуте.",
+      "raw_sources": [
+        {
+          "source": "09-offline-drill.md",
+          "section": "Момент контрольной сверки",
+          "chunk_id": "structure-787c93bd0aecf997",
+          "quote": "Во время учений «Северный контур» контрольная сверка проходит на пятой минуте."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Во время учений «Северный контур» контрольная сверка проходит на пятой минуте.",
+      "sources": [
+        {
+          "source": "09-offline-drill.md",
+          "section": "Момент контрольной сверки",
+          "chunk_id": "structure-787c93bd0aecf997",
+          "quote": "Во время учений «Северный контур» контрольная сверка проходит на пятой минуте."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "q10",
+      "question": "Какой сектор отведён под временную стоянку тележек?",
+      "source": "10-rack-plan.md",
+      "anchor": "Место временной стоянки тележек обозначают сектором Эхо-6.",
+      "expected": "Сектор Эхо-6.",
+      "terms": [
+        "эхо-6"
+      ],
+      "hits": [
+        {
+          "chunk_id": "structure-1aa026dd5623781b",
+          "source": "10-rack-plan.md",
+          "section": "Стоянка тележек",
+          "score": 0.6534611917555072
+        },
+        {
+          "chunk_id": "structure-28c46d72074ba5e8",
+          "source": "01-amber-vault.md",
+          "section": "Разбор учебной смены",
+          "score": 0.41542640763124267
+        },
+        {
+          "chunk_id": "structure-53bd204dc293e8d5",
+          "source": "10-rack-plan.md",
+          "section": "Разбор новой редакции",
+          "score": 0.4150563643104528
+        },
+        {
+          "chunk_id": "structure-dd58b5ac7c2c76eb",
+          "source": "03-shift-handoff.md",
+          "section": "Две ошибки упражнения",
+          "score": 0.3928119670538376
+        }
+      ],
+      "eligible_ids": [
+        "structure-1aa026dd5623781b",
+        "structure-28c46d72074ba5e8",
+        "structure-53bd204dc293e8d5"
+      ],
+      "top_score": 0.6534611917555072,
+      "raw_answer": "Место временной стоянки тележек обозначают сектором Эхо-6.",
+      "raw_sources": [
+        {
+          "source": "10-rack-plan.md",
+          "section": "Стоянка тележек",
+          "chunk_id": "structure-1aa026dd5623781b",
+          "quote": "Место временной стоянки тележек обозначают сектором Эхо-6."
+        }
+      ],
+      "raw_quote_attempts": 1,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "answered",
+      "reason": null,
+      "answer": "Место временной стоянки тележек обозначают сектором Эхо-6.",
+      "sources": [
+        {
+          "source": "10-rack-plan.md",
+          "section": "Стоянка тележек",
+          "chunk_id": "structure-1aa026dd5623781b",
+          "quote": "Место временной стоянки тележек обозначают сектором Эхо-6."
+        }
+      ],
+      "kind": "known",
+      "target_found": true,
+      "cites_expected_source": true,
+      "term_match": true
+    },
+    {
+      "id": "t01",
+      "question": "Что означает код BS-999 у сканера архива?",
+      "absent": "В справочнике сканера отсутствует код BS-999.",
+      "hits": [
+        {
+          "chunk_id": "structure-8bb3801d63585d8d",
+          "source": "04-scanner-codes.md",
+          "section": "Пустое окно",
+          "score": 0.6342543916774275
+        },
+        {
+          "chunk_id": "structure-5d42a95063dd042e",
+          "source": "04-scanner-codes.md",
+          "section": "Тень на метке",
+          "score": 0.6125922754939118
+        },
+        {
+          "chunk_id": "structure-93e0eafede30761d",
+          "source": "11-incident-cards.md",
+          "section": "Обратная этикетка",
+          "score": 0.4758075744903867
+        },
+        {
+          "chunk_id": "structure-436fb94c492cd445",
+          "source": "04-scanner-codes.md",
+          "section": "Чужая рамка",
+          "score": 0.5936403269575811
+        }
+      ],
+      "eligible_ids": [
+        "structure-8bb3801d63585d8d",
+        "structure-5d42a95063dd042e",
+        "structure-93e0eafede30761d",
+        "structure-436fb94c492cd445"
+      ],
+      "top_score": 0.6342543916774275,
+      "raw_answer": null,
+      "raw_sources": [],
+      "raw_quote_attempts": 0,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "abstained",
+      "reason": "no_evidence",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "kind": "trap"
+    },
+    {
+      "id": "t02",
+      "question": "Какая вкладка впервые появилась в версии клиента 2.7.99?",
+      "absent": "История клиента не содержит версию 2.7.99.",
+      "hits": [
+        {
+          "chunk_id": "structure-7da263fa3af7c54d",
+          "source": "05-client-versions.md",
+          "section": "Выпуск с картой",
+          "score": 0.6140660398562449
+        },
+        {
+          "chunk_id": "structure-df21675455835e59",
+          "source": "05-client-versions.md",
+          "section": "Выпуск с подсказкой",
+          "score": 0.4996321171753014
+        },
+        {
+          "chunk_id": "structure-2984ec8e12ce21b8",
+          "source": "12-client-training.md",
+          "section": "Сборка 2.7.04",
+          "score": 0.46977515440273787
+        },
+        {
+          "chunk_id": "structure-4d1e1964d8223637",
+          "source": "05-client-versions.md",
+          "section": "Порядок проверки выпуска",
+          "score": 0.41166578324556147
+        }
+      ],
+      "eligible_ids": [
+        "structure-7da263fa3af7c54d",
+        "structure-df21675455835e59",
+        "structure-2984ec8e12ce21b8",
+        "structure-4d1e1964d8223637"
+      ],
+      "top_score": 0.6140660398562449,
+      "raw_answer": null,
+      "raw_sources": [],
+      "raw_quote_attempts": 0,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "abstained",
+      "reason": "no_evidence",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "kind": "trap"
+    },
+    {
+      "id": "t03",
+      "question": "Какую пометку оставляет функция retire_frozen_box в карточке?",
+      "absent": "Описание функций каталога не содержит retire_frozen_box.",
+      "hits": [
+        {
+          "chunk_id": "structure-de20ee09fc2088b3",
+          "source": "06-catalog-functions.md",
+          "section": "Выделение места",
+          "score": 0.6234678859547831
+        },
+        {
+          "chunk_id": "structure-185b9e5fd7ad81ef",
+          "source": "06-catalog-functions.md",
+          "section": "Предварительный просмотр",
+          "score": 0.5755195454767852
+        },
+        {
+          "chunk_id": "structure-1f46183496ee69c6",
+          "source": "06-catalog-functions.md",
+          "section": "Освобождение места",
+          "score": 0.5975784991721603
+        },
+        {
+          "chunk_id": "structure-0a2e6e21a7f47929",
+          "source": "13-function-workshop.md",
+          "section": "Учебная проба резервирования",
+          "score": 0.5086188972532676
+        }
+      ],
+      "eligible_ids": [
+        "structure-de20ee09fc2088b3",
+        "structure-185b9e5fd7ad81ef",
+        "structure-1f46183496ee69c6",
+        "structure-0a2e6e21a7f47929"
+      ],
+      "top_score": 0.6234678859547831,
+      "raw_answer": null,
+      "raw_sources": [],
+      "raw_quote_attempts": 0,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "abstained",
+      "reason": "no_evidence",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "kind": "trap"
+    },
+    {
+      "id": "t04",
+      "question": "Какого цвета полоса на конверте маршрута «Перламутровая тропа»?",
+      "absent": "В документации перевозки нет маршрута «Перламутровая тропа».",
+      "hits": [
+        {
+          "chunk_id": "structure-7887c8ab8ee6777f",
+          "source": "07-remote-transport.md",
+          "section": "Полуночная дуга",
+          "score": 0.605241691329009
+        },
+        {
+          "chunk_id": "structure-f043e5b3a26db1d5",
+          "source": "07-remote-transport.md",
+          "section": "Утренний обход",
+          "score": 0.570845118275366
+        },
+        {
+          "chunk_id": "structure-9030e4c883df72b9",
+          "source": "07-remote-transport.md",
+          "section": "Учебная замена схемы",
+          "score": 0.4776262369112497
+        },
+        {
+          "chunk_id": "structure-54ff04ac5b95a16a",
+          "source": "07-remote-transport.md",
+          "section": "Сверка маршрута",
+          "score": 0.5889462780083861
+        }
+      ],
+      "eligible_ids": [
+        "structure-7887c8ab8ee6777f",
+        "structure-f043e5b3a26db1d5",
+        "structure-9030e4c883df72b9",
+        "structure-54ff04ac5b95a16a"
+      ],
+      "top_score": 0.605241691329009,
+      "raw_answer": null,
+      "raw_sources": [],
+      "raw_quote_attempts": 0,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "abstained",
+      "reason": "no_evidence",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "kind": "trap"
+    },
+    {
+      "id": "t05",
+      "question": "Каков месячный бюджет расходных материалов Голубой оранжереи в рублях?",
+      "absent": "Документация Голубой оранжереи не указывает денежный бюджет.",
+      "hits": [
+        {
+          "chunk_id": "structure-c8078c08a7c6ae6e",
+          "source": "02-blue-greenhouse.md",
+          "section": "Срок подтверждения",
+          "score": 0.44937059300710624
+        },
+        {
+          "chunk_id": "structure-1c217b46efe83c78",
+          "source": "02-blue-greenhouse.md",
+          "section": "Папка проверки",
+          "score": 0.445300122010422
+        },
+        {
+          "chunk_id": "structure-6cbbd0aae35a7f1a",
+          "source": "02-blue-greenhouse.md",
+          "section": "Утренний просмотр",
+          "score": 0.5005296215143594
+        },
+        {
+          "chunk_id": "structure-b906de72b8f93899",
+          "source": "02-blue-greenhouse.md",
+          "section": "Остановка обхода",
+          "score": 0.4092152017189494
+        }
+      ],
+      "eligible_ids": [
+        "structure-c8078c08a7c6ae6e",
+        "structure-1c217b46efe83c78",
+        "structure-6cbbd0aae35a7f1a",
+        "structure-b906de72b8f93899"
+      ],
+      "top_score": 0.5005296215143594,
+      "raw_answer": null,
+      "raw_sources": [],
+      "raw_quote_attempts": 0,
+      "raw_quote_mismatches": 0,
+      "model_called": true,
+      "status": "abstained",
+      "reason": "no_evidence",
+      "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+      "sources": [],
+      "kind": "trap"
+    }
+  ],
+  "weak_control": {
+    "question": "Кто написал скрипичный концерт ре мажор, сочинение тридцать пять?",
+    "hits": [
+      {
+        "chunk_id": "structure-b5d7ec569bdf2406",
+        "source": "04-scanner-codes.md",
+        "section": "В журнале разборов",
+        "score": 0.3325279481865273
+      },
+      {
+        "chunk_id": "structure-a095af5e6b840e1b",
+        "source": "05-client-versions.md",
+        "section": "Сценарий приёмки окна",
+        "score": 0.21340834110662174
+      },
+      {
+        "chunk_id": "structure-8eec2cdc34c3b90d",
+        "source": "04-scanner-codes.md",
+        "section": "В журнале разборов",
+        "score": 0.3267051274506118
+      },
+      {
+        "chunk_id": "structure-48c7b2e8a882b4cc",
+        "source": "08-custody.md",
+        "section": "Учебная таблица полей",
+        "score": 0.24916757183633867
+      }
+    ],
+    "eligible_ids": [],
+    "top_score": 0.3325279481865273,
+    "raw_answer": null,
+    "raw_sources": [],
+    "raw_quote_attempts": 0,
+    "raw_quote_mismatches": 0,
+    "model_called": false,
+    "status": "abstained",
+    "reason": "weak_context",
+    "answer": "Не знаю. Уточните название объекта, версию или раздел документации.",
+    "sources": []
+  },
+  "usage": [
+    {
+      "prompt_tokens": 945,
+      "completion_tokens": 122,
+      "total_tokens": 1067,
+      "cost_rub": "0.06944532"
+    },
+    {
+      "prompt_tokens": 934,
+      "completion_tokens": 117,
+      "total_tokens": 1051,
+      "cost_rub": "0.06794301"
+    },
+    {
+      "prompt_tokens": 891,
+      "completion_tokens": 164,
+      "total_tokens": 1055,
+      "cost_rub": "0.07496993"
+    },
+    {
+      "prompt_tokens": 872,
+      "completion_tokens": 120,
+      "total_tokens": 992,
+      "cost_rub": "0.06551993"
+    },
+    {
+      "prompt_tokens": 597,
+      "completion_tokens": 133,
+      "total_tokens": 730,
+      "cost_rub": "0.05471302"
+    },
+    {
+      "prompt_tokens": 1051,
+      "completion_tokens": 161,
+      "total_tokens": 1212,
+      "cost_rub": "0.08214223"
+    },
+    {
+      "prompt_tokens": 946,
+      "completion_tokens": 100,
+      "total_tokens": 1046,
+      "cost_rub": "0.06522917"
+    },
+    {
+      "prompt_tokens": 876,
+      "completion_tokens": 106,
+      "total_tokens": 982,
+      "cost_rub": "0.06299994"
+    },
+    {
+      "prompt_tokens": 928,
+      "completion_tokens": 97,
+      "total_tokens": 1025,
+      "cost_rub": "0.06377532"
+    },
+    {
+      "prompt_tokens": 812,
+      "completion_tokens": 89,
+      "total_tokens": 901,
+      "cost_rub": "0.05660302"
+    },
+    {
+      "prompt_tokens": 878,
+      "completion_tokens": 11,
+      "total_tokens": 889,
+      "cost_rub": "0.04468149"
+    },
+    {
+      "prompt_tokens": 883,
+      "completion_tokens": 11,
+      "total_tokens": 894,
+      "cost_rub": "0.0449238"
+    },
+    {
+      "prompt_tokens": 1093,
+      "completion_tokens": 11,
+      "total_tokens": 1104,
+      "cost_rub": "0.05510071"
+    },
+    {
+      "prompt_tokens": 948,
+      "completion_tokens": 11,
+      "total_tokens": 959,
+      "cost_rub": "0.0480738"
+    },
+    {
+      "prompt_tokens": 882,
+      "completion_tokens": 11,
+      "total_tokens": 893,
+      "cost_rub": "0.04487534"
+    }
+  ]
+}
