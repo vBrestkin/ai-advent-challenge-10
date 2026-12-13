@@ -1,0 +1,8 @@
+{
+  "sandbox_profile": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+  "loopback_ollama": {
+    "version": "0.40.22"
+  },
+  "external_curl_exit_code": 6,
+  "external_probe": "curl: (6) Could not resolve host: polza.ai"
+}
