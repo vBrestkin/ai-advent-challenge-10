@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-advent-w6-d1"
+version = "0.1.0"
+description = "Local Ollama benchmark with model and context measurements"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "pytest-bdd>=8,<10"]
+
+[project.scripts]
+agent26 = "rag26.benchmark:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
