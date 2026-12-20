@@ -8,7 +8,7 @@
 
 1. Откройте [репозиторий на GitHub](https://github.com/vBrestkin/ai-advent-challenge-10).
 2. Перейдите в **Settings → Actions → General**. В **Actions permissions** разрешите использование официальных actions GitHub, применяемых в workflow. В **Workflow permissions** достаточно режима **Read repository contents and packages permissions**.
-3. Проверьте правила для `main`. Если ветка защищена и требует pull request, workflow попадёт в неё после merge, а деплой запустится при обновлении `main`.
+3. Правила `main` требуют pull request и позволяют выполнить merge только владельцу репозитория. После merge весь workflow **Career Workshop** запускается на обновлённой `main`, если изменения затронули `W7/**` или `.github/workflows/career-week7.yml`. Проверки этого workflow выполняются после merge. Для обязательных проверок перед merge нужны проверки, которые запускаются на pull request.
 4. Если подключение по SSH нужно выдать другому аккаунту, откройте **Settings → Collaborators → Add people** и пригласите его по GitHub-логину. После принятия приглашения у аккаунта появится право записывать код. Для собственного аккаунта публичный ключ Mac добавляется в **настройках аккаунта → SSH and GPG keys**.
 5. Для checkout в job достаточно встроенного `GITHUB_TOKEN` с доступом `contents: read`. Вход GitHub Actions на VPS использует отдельный SSH-ключ из следующего раздела.
 
@@ -16,17 +16,17 @@
 
 ## 2. Секрет и переменные
 
-Откройте **Settings → Secrets and variables → Actions** именно в репозитории проекта.
+Откройте **Settings → Environments** в репозитории проекта и создайте среду `production`.
 
-1. Вкладка **Secrets → New repository secret**. В поле **Name** введите `VPS_SSH_PRIVATE_KEY`.
+1. В **Deployment branches and tags** выберите **Selected branches and tags** и добавьте единственное правило типа **Branch** с точным именем `main`.
 2. В терминале Mac скопируйте приватный ключ деплоя в буфер обмена. Команда оставляет терминал без вывода ключа.
 
    ```sh
    pbcopy < "$HOME/.ssh/ai-advent-vps-actions_ed25519"
    ```
 
-3. Вставьте содержимое в **Secret** целиком и нажмите **Add secret**. Сразу после сохранения можно очистить буфер командой `printf '' | pbcopy`.
-4. Откройте **Variables → New repository variable**. Добавьте каждую строку таблицы отдельной переменной.
+3. В среде `production` в разделе **Environment secrets** добавьте секрет `VPS_SSH_PRIVATE_KEY`. Вставьте ключ целиком и нажмите **Add secret**. После сохранения очистите буфер командой `printf '' | pbcopy`. Если ключ ранее добавляли как секрет репозитория, удалите дубликат из **Settings → Secrets and variables → Actions → Secrets**.
+4. Откройте **Settings → Secrets and variables → Actions → Variables → New repository variable**. Добавьте каждую строку таблицы отдельной переменной репозитория.
 
 | Имя | Значение |
 |---|---|
@@ -38,7 +38,7 @@
 
 Для копирования `VPS_KNOWN_HOSTS` используйте `pbcopy < "$HOME/.ssh/ai-advent-vps_known_hosts"`. Это строка открытого ключа **сервера**, которую SSH проверит перед соединением. Отпечаток можно увидеть командой `ssh-keygen -lf "$HOME/.ssh/ai-advent-vps_known_hosts"`.
 
-[Создание repository secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) · [Создание repository variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
+[Секреты и ветки среды деплоя](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Создание repository variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
 
 ## 3. Что настроено на VPS
 
@@ -61,6 +61,6 @@ ssh -i "$HOME/.ssh/ai-advent-vps-admin_ed25519" \
 
 ## 4. Проверка первого деплоя
 
-После добавления секрета и переменных workflow должен проверить код, собрать образы и передать релиз на VPS. Обработчик принимает архив образов, запускает Compose и сохраняет SHA успешного релиза. После первого прогона сверим SHA на `/healthz`, одинаковый запрос из веба и Android и восстановление сервиса после перезагрузки. До готовности HTTPS можно проверить веб по IP и использовать существующий локальный Android APK.
+После настройки среды `production` и переменных владелец выполняет merge pull request с изменениями W7 или файла workflow. Actions проверяет код, собирает образы и передаёт релиз на VPS. SSH-ключ доступен задаче `deploy` через среду `production`. Обработчик принимает архив образов, запускает Compose и сохраняет SHA успешного релиза. После первого прогона сверим SHA на `/healthz`, одинаковый запрос из веба и Android и восстановление сервиса после перезагрузки. До готовности HTTPS можно проверить веб по IP и использовать существующий локальный Android APK.
 
 [Синтаксис GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) · [Автозапуск контейнеров Docker](https://docs.docker.com/engine/containers/start-containers-automatically/) · [Автоматический HTTPS Caddy](https://caddyserver.com/docs/automatic-https)
