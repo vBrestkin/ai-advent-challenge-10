@@ -1,0 +1,169 @@
+name: Career Workshop
+
+'on':
+  pull_request:
+    branches: [main]
+    paths: ['W7/**', '.github/workflows/career-week7.yml']
+  push:
+    branches: [main]
+    paths: ['W7/**', '.github/workflows/career-week7.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: career-week7-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  api:
+    name: API and release tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: W7/apps/api/pyproject.toml
+      - run: python -m pip install './W7/apps/api[test]' 'PyYAML>=6,<7'
+      - run: python -m pytest -q W7/apps/api/tests W7/tests
+      - name: Verify OpenAPI and deployment config
+        shell: bash
+        run: |
+          python -m career_api.export_contract "$RUNNER_TEMP/career-openapi.json"
+          diff -u W7/packages/contracts/openapi.json "$RUNNER_TEMP/career-openapi.json"
+          bash -n W7/ops/profession-trial-release
+          APP_VERSION="$GITHUB_SHA" docker compose -f W7/ops/compose.vps.yaml config --quiet
+
+  web:
+    name: Web build and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: W7/apps/web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: W7/apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  android:
+    name: Android tests and signed debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: W7/apps/android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Build debug APK and run Kotlin tests
+        id: apk
+        shell: bash
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          args=(--no-daemon :core:test :app:assembleDebug)
+          backend=emulator
+          if [[ "$APP_URL" == https://* ]]; then
+            args+=("-PcareerDebugBackend=${APP_URL%/}")
+            backend=https
+          fi
+          ./gradlew "${args[@]}"
+          printf 'backend=%s\n' "$backend" >>"$GITHUB_OUTPUT"
+      - name: Verify APK signature
+        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: profession-trial-${{ steps.apk.outputs.backend }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: W7/apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          compression-level: 0
+
+  deploy:
+    name: Deploy to VPS and verify release
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: [api, web, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build API and web images
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 --file W7/ops/api.Dockerfile --tag "career-api:$GITHUB_SHA" W7
+          docker build --platform linux/amd64 --file W7/ops/web.Dockerfile --tag "career-web:$GITHUB_SHA" W7
+      - name: Deliver images and start this release
+        id: transfer
+        shell: bash
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Set VPS_HOST}" "${VPS_PORT:?Set VPS_PORT}" "${VPS_USER:?Set VPS_USER}"
+          : "${VPS_KNOWN_HOSTS:?Set VPS_KNOWN_HOSTS}" "${VPS_SSH_PRIVATE_KEY:?Set VPS_SSH_PRIVATE_KEY}"
+          invalid() { printf 'Invalid %s in deployment settings\n' "$1" >&2; exit 1; }
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || invalid GITHUB_SHA
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || invalid VPS_HOST
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || invalid VPS_USER
+          [[ "$VPS_PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$VPS_PORT >= 1 && 10#$VPS_PORT <= 65535 )) || invalid VPS_PORT
+
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/career-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" >"$ssh_dir/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" >"$ssh_dir/known_hosts"
+          unset VPS_SSH_PRIVATE_KEY
+
+          ssh_options=(-F /dev/null -T -i "$ssh_dir/key" -l "$VPS_USER" -p "$VPS_PORT"
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o GlobalKnownHostsFile=/dev/null
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+          ssh "${ssh_options[@]}" -- "$VPS_HOST" check </dev/null
+          docker image save "career-api:$GITHUB_SHA" "career-web:$GITHUB_SHA" | gzip -1 |
+            ssh "${ssh_options[@]}" -- "$VPS_HOST" "deploy $GITHUB_SHA"
+      - name: Confirm the public API serves this commit
+        id: smoke
+        shell: bash
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          : "${APP_URL:?Set APP_URL}"
+          for attempt in {1..8}; do
+            if health=$(curl --silent --show-error --fail --proto '=http,https' --connect-timeout 5 --max-time 8 \
+                 -- "${APP_URL%/}/healthz") &&
+               python3 -c 'import json, sys; h = json.load(sys.stdin); sys.exit(h.get("status") != "ok" or h.get("version") != sys.argv[1])' \
+                 "$GITHUB_SHA" <<<"$health" 2>/dev/null; then
+              printf 'Public /healthz serves %s\n' "$GITHUB_SHA"
+              exit 0
+            fi
+            sleep 2
+          done
+          printf 'Public /healthz did not confirm %s\n' "$GITHUB_SHA" >&2
+          exit 1

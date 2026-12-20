@@ -1,42 +1,66 @@
-# Доступы для деплоя
+# Подготовка GitHub Actions для VPS
 
-Репозиторий уже использует SSH, `git@github.com:vBrestkin/ai-advent-challenge-10.git`. Права на push обычно достаточны, чтобы добавить workflow. Если текущий SSH-доступ продолжит работать, отдельный GitHub-токен от владельца не понадобится.
+Приложение использует два Docker-образа. GitHub Actions будет собирать их для `linux/amd64`, проверять веб, API и Android и передавать готовые образы по SSH. На VPS работают Docker Engine и Compose. На сервере с 2 ГБ памяти сборка остаётся на runner.
 
-## Что можно сообщить в чате
+## 1. Доступ к репозиторию
 
-- Публичный IPv4, SSH-порт и имя пользователя для первой настройки.
-- Домен или поддомен сервиса. Укажите, сможете ли вы добавить DNS-запись, если её ещё нет.
-- Подтверждение, что можно использовать `main` в текущем репозитории для автодеплоя. Если настройки репозитория ограничивают Actions, уточните какие.
+Репозиторий проекта — `vBrestkin/ai-advent-challenge-10`. Для добавления workflow используем существующее подключение Git по SSH. Если через этот ключ доступен push, дополнительных действий с ключами GitHub не требуется.
 
-## Как передать доступы
+1. Откройте [репозиторий на GitHub](https://github.com/vBrestkin/ai-advent-challenge-10).
+2. Перейдите в **Settings → Actions → General**. В **Actions permissions** разрешите использование официальных actions GitHub, применяемых в workflow. В **Workflow permissions** достаточно режима **Read repository contents and packages permissions**.
+3. Проверьте правила для `main`. Если ветка защищена и требует pull request, workflow попадёт в неё после merge, а деплой запустится при обновлении `main`.
+4. Если подключение по SSH нужно выдать другому аккаунту, откройте **Settings → Collaborators → Add people** и пригласите его по GitHub-логину. После принятия приглашения у аккаунта появится право записывать код. Для собственного аккаунта публичный ключ Mac добавляется в **настройках аккаунта → SSH and GPG keys**.
+5. Для checkout в job достаточно встроенного `GITHUB_TOKEN` с доступом `contents: read`. Вход GitHub Actions на VPS использует отдельный SSH-ключ из следующего раздела.
 
-Для первичной настройки я подготовлю публичный SSH-ключ. Отпечаток ключа самого VPS можно посмотреть в его консоли командой `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Его можно добавить через консоль AdminVPS в `authorized_keys` пользователя, которому вы разрешаете настроить Docker и приложение. После подключения согласуем отдельный доступ для CI. Пароль от VPS и приватные ключи оставьте у себя.
+[Доступ к репозиторию](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository) · [Настройки Actions](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)
 
-| Значение | Куда добавить при настройке |
+## 2. Секрет и переменные
+
+Откройте **Settings → Secrets and variables → Actions** именно в репозитории проекта.
+
+1. Вкладка **Secrets → New repository secret**. В поле **Name** введите `VPS_SSH_PRIVATE_KEY`.
+2. В терминале Mac скопируйте приватный ключ деплоя в буфер обмена. Команда оставляет терминал без вывода ключа.
+
+   ```sh
+   pbcopy < "$HOME/.ssh/ai-advent-vps-actions_ed25519"
+   ```
+
+3. Вставьте содержимое в **Secret** целиком и нажмите **Add secret**. Сразу после сохранения можно очистить буфер командой `printf '' | pbcopy`.
+4. Откройте **Variables → New repository variable**. Добавьте каждую строку таблицы отдельной переменной.
+
+| Имя | Значение |
 |---|---|
-| `VPS_HOST`, `VPS_PORT`, `VPS_USER`, `APP_URL` | GitHub → Settings → Secrets and variables → Actions → Variables |
-| `VPS_SSH_PRIVATE_KEY` | GitHub Actions Secret. Приватная часть отдельного ключа CI, публичная часть устанавливается на VPS |
-| `VPS_KNOWN_HOSTS` | GitHub Actions Variable. Строка открытого ключа сервера, сверенная по отпечатку из консоли VPS |
-| `POLZA_API_KEY` | Файл окружения бэкенда на VPS, доступный пользователю развёртывания |
+| `VPS_HOST` | Публичный IPv4, полученный от AdminVPS |
+| `VPS_PORT` | `22` |
+| `VPS_USER` | `career-deploy` |
+| `VPS_KNOWN_HOSTS` | Полная строка из файла `~/.ssh/ai-advent-vps_known_hosts` |
+| `APP_URL` | Сначала `http://<IPv4>` для веб-проверки. Перед сборкой APK для удалённого API укажите рабочий `https://…` |
 
-[Как добавлять GitHub Actions Secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+Для копирования `VPS_KNOWN_HOSTS` используйте `pbcopy < "$HOME/.ssh/ai-advent-vps_known_hosts"`. Это строка открытого ключа **сервера**, которую SSH проверит перед соединением. Отпечаток можно увидеть командой `ssh-keygen -lf "$HOME/.ssh/ai-advent-vps_known_hosts"`.
 
-## Что сделаю после получения доступа
+[Создание repository secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) · [Создание repository variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
 
-1. Установлю Docker и Compose, включу Docker при загрузке и подключу HTTPS через Caddy.
-2. Добавлю в `.github/workflows/` проверку приложения, сборку устанавливаемого debug APK с HTTPS-адресом сервиса и деплой после успешных тестов при push в `main`.
-3. Проверю опубликованную версию на `/healthz`, отправлю одинаковый запрос из веба и с Android, затем проверю восстановление сервиса после перезагрузки VPS.
-4. Оставлю воспроизводимую команду запуска релиза и ссылку на APK из GitHub Actions.
+## 3. Что настроено на VPS
 
-[Синтаксис GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) · [Автозапуск контейнеров Docker](https://docs.docker.com/engine/containers/start-containers-automatically/)
+- `career-admin` входит по отдельному SSH-ключу Mac и выполняет администрирование через `sudo` с паролем. Пароль sudo сохранён в macOS Keychain под именем `profession-trial-vps-admin-sudo`.
+- `career-deploy` принимает ключ Actions. Ему доступны только `check` и `deploy <Git SHA>` через серверный обработчик релизов.
+- Docker запускается при старте VPS. Серверный Compose использует готовые образы. Caddy публикует сервис, а FastAPI работает внутри Docker-сети.
+- Конфигурация лежит в `/opt/profession-trial/`. Серверный `.env` доступен root. Для живых рекомендаций добавьте туда `POLZA_API_KEY` через `sudoedit /opt/profession-trial/.env`. Ключ Polza нужен только бэкенду.
+- Когда появится домен, добавьте A-запись на IPv4 VPS. Затем выставьте на сервере `CAREER_SITE_ADDRESS` равным домену и `CAREER_HTTPS_BIND=0.0.0.0:443`. Когда HTTPS заработает, замените `APP_URL` в GitHub на новый адрес. Сборка Android для удалённого API будет использовать этот адрес.
 
-Настройки Compose для VPS будут отличаться от локальных адресом сайта и портами публикации. Пример файла окружения для домена `prof.example.ru`:
+Вход администратором с Mac:
 
-```dotenv
-CAREER_SITE_ADDRESS=prof.example.ru
-CAREER_HTTP_BIND=0.0.0.0:80
-CAREER_HTTPS_BIND=0.0.0.0:443
-POLZA_MODEL=mistralai/mistral-small-2603
+```sh
+ssh -i "$HOME/.ssh/ai-advent-vps-admin_ed25519" \
+  -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+  -o UserKnownHostsFile="$HOME/.ssh/ai-advent-vps_known_hosts" \
+  career-admin@<IPv4>
 ```
 
-Версию приложения workflow передаст через `APP_VERSION` из Git SHA. Это позволит сверять `/healthz` с коммитом и APK в Actions.
+Если нужен пароль для `sudo`, выполните **на Mac** `security find-generic-password -a career-admin -s profession-trial-vps-admin-sudo -w | pbcopy` и вставьте его в запрос пароля на VPS.
+
+## 4. Проверка первого деплоя
+
+После добавления секрета и переменных workflow должен проверить код, собрать образы и передать релиз на VPS. Обработчик принимает архив образов, запускает Compose и сохраняет SHA успешного релиза. После первого прогона сверим SHA на `/healthz`, одинаковый запрос из веба и Android и восстановление сервиса после перезагрузки. До готовности HTTPS можно проверить веб по IP и использовать существующий локальный Android APK.
+
+[Синтаксис GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) · [Автозапуск контейнеров Docker](https://docs.docker.com/engine/containers/start-containers-automatically/) · [Автоматический HTTPS Caddy](https://caddyserver.com/docs/automatic-https)

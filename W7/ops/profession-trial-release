@@ -1,0 +1,71 @@
+#!/bin/bash -p
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+
+release_root=/opt/profession-trial
+compose_file=$release_root/compose.yaml
+env_file=$release_root/.env
+marker=$release_root/current-release
+sha_pattern='[0-9a-f]{40}'
+deploy_pattern="^deploy ($sha_pattern)\$"
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+docker_for() {
+    local version=$1
+    shift
+    /usr/bin/env -i PATH="$PATH" HOME=/root LC_ALL=C APP_VERSION="$version" /usr/bin/docker "$@"
+}
+
+compose_up() {
+    docker_for "$1" compose --project-directory "$release_root" --env-file "$env_file" --file "$compose_file" \
+        up --detach --no-build --pull never --wait --wait-timeout 60
+}
+
+(( $# == 0 )) || fail 'Pass a release command through SSH, without arguments to this helper.'
+command=${SSH_ORIGINAL_COMMAND:-}
+
+if [[ $command == check ]]; then
+    docker_for '' --version
+    docker_for '' compose version
+    exit 0
+fi
+
+[[ $command =~ $deploy_pattern ]] || fail 'Expected check or deploy <40-character lowercase Git SHA>.'
+sha=${BASH_REMATCH[1]}
+
+[[ -f $compose_file && -f $env_file ]] || fail 'The server Compose file and .env must be installed first.'
+exec 9>"$release_root/.deploy.lock"
+/usr/bin/flock --exclusive --timeout 120 9 || fail 'Another release holds the deployment lock.'
+
+previous=''
+if [[ -f $marker ]]; then
+    previous=$(<"$marker")
+    [[ $previous =~ ^$sha_pattern$ ]] || fail 'The last successful release marker is invalid.'
+fi
+
+docker_for "$sha" load
+docker_for "$sha" image inspect "career-api:$sha" "career-web:$sha" >/dev/null
+
+pending=$(mktemp "$release_root/.release.XXXXXX")
+trap 'rm -f -- "$pending"' EXIT
+printf '%s\n' "$sha" >"$pending"
+
+if compose_up "$sha" && mv -f -- "$pending" "$marker"; then
+    printf 'Released %s\n' "$sha"
+    exit 0
+fi
+
+printf 'Release %s failed.\n' "$sha" >&2
+if [[ -n $previous && $previous != "$sha" ]]; then
+    if compose_up "$previous" </dev/null; then
+        printf 'Restored %s\n' "$previous" >&2
+    else
+        printf 'Could not restore %s.\n' "$previous" >&2
+    fi
+fi
+exit 1
