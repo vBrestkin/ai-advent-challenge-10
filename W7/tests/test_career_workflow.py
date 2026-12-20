@@ -32,17 +32,16 @@ def run_step(run, cwd, **env):
                           env={**os.environ, **env}, capture_output=True, text=True, timeout=15)
 
 
-def test_given_a_pull_request_only_unprivileged_checks_are_eligible(workflow):
-    # PyYAML uses YAML 1.1, so an unquoted on key is parsed as a boolean.
-    events = workflow.get("on", workflow.get(True))
-    assert events["pull_request"]["branches"] == ["main"]
-    assert events["push"]["branches"] == ["main"]
-    assert "pull_request_target" not in events
+def test_only_a_relevant_push_to_main_starts_the_release_workflow(workflow):
+    assert workflow["on"] == {"push": {
+        "branches": ["main"],
+        "paths": ["W7/**", ".github/workflows/career-week7.yml"],
+    }}
     assert workflow["permissions"] == {"contents": "read"}
     deploy = workflow["jobs"]["deploy"]
+    assert deploy["environment"] == "production"
     assert set(deploy["needs"]) == {"api", "web", "android"}
-    assert "github.ref == 'refs/heads/main'" in deploy["if"]
-    assert "github.event_name == 'push'" in deploy["if"]
+    assert deploy["if"] == "github.ref == 'refs/heads/main' && github.event_name == 'push'"
     assert workflow["concurrency"]["cancel-in-progress"] is False
     assert "github.ref" in workflow["concurrency"]["group"]
     for name in deploy["needs"]:
