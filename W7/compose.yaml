@@ -1,0 +1,42 @@
+name: profession-trial
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ops/api.Dockerfile
+    environment:
+      APP_VERSION: ${APP_VERSION:-local}
+      APP_LOG_DIR: /data/logs
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-12}
+      POLZA_API_KEY: ${POLZA_API_KEY:-}
+      POLZA_MODEL: ${POLZA_MODEL:-mistralai/mistral-small-2603}
+    volumes:
+      - application_logs:/data/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: ops/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      CAREER_SITE_ADDRESS: ${CAREER_SITE_ADDRESS:-:80}
+    ports:
+      - "${CAREER_HTTP_BIND:-127.0.0.1:8080}:80"
+      - "${CAREER_HTTPS_BIND:-127.0.0.1:8443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  application_logs:
+  caddy_data:
+  caddy_config:

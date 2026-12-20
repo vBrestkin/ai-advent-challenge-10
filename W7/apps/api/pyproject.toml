@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "career-workshop-api"
+version = "0.1.0"
+description = "Backend for the Try a Profession learning workshop"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "httpx>=0.27,<1",
+    "pydantic>=2.8,<3",
+    "uvicorn>=0.32,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10", "pytest-bdd>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

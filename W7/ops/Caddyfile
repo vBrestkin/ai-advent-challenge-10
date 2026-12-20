@@ -1,0 +1,13 @@
+{$CAREER_SITE_ADDRESS} {
+	route {
+		@backend path /api/* /healthz
+		handle @backend {
+			reverse_proxy api:8000
+		}
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+}
