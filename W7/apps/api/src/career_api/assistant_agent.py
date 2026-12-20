@@ -1,6 +1,7 @@
 """Run model-selected calls against the workshop tool registry."""
 
 import asyncio
+from contextlib import asynccontextmanager, nullcontext
 import json
 from time import perf_counter
 from typing import Callable
@@ -9,16 +10,20 @@ import httpx
 
 from .assistant_contract import AssistantReply
 from .assistant_knowledge import search_facts
+from .assistant_optimization import FaqCache, compact_messages, match_faq, validate_faq_answer
 from .assistant_store import AssistantStore, PROFESSIONS
 from .assistant_tools import TOOLS, ToolRun
 from .monitoring_events import Observation, ToolMeasurement, elapsed_ms
 from .recommend import UpstreamError
+from .runtime_limits import RuntimeLimits, RuntimeRejected
 from .settings import Settings
 
 
 MAX_TOOL_CALLS = 3
 MAX_ROUNDS = MAX_TOOL_CALLS + 1
 RUN_TIMEOUT_SECONDS = 35
+ECONOMY_MODEL = "mistralai/mistral-nemo"
+CATALOG_FALLBACK = " Можно открыть каталог профессий и пройти мини-пробу без помощника."
 CLARIFICATION = "Что тебе интереснее в мастерской? Можно выбрать проверку размеров, работу со схемой, сборку, порядок на складе или сверку цифр."
 SYSTEM = (
     "Ты помогаешь подростку познакомиться с пятью профессиями на примере учебной мастерской. "
@@ -44,18 +49,95 @@ def _protocol_error():
 class AssistantAgent:
     def __init__(self, settings: Settings, store: AssistantStore, transport: httpx.AsyncBaseTransport | None,
                  log: Callable[[str, str], None], tool_hook: Callable[[str], None] | None = None,
-                 *, tool_names: frozenset[str] | None = None):
+                 *, tool_names: frozenset[str] | None = None,
+                 runtime: RuntimeLimits | None = None, optimize: bool = True,
+                 cache: FaqCache | None = None, fixture: bool = False, faq_control: bool = False):
         self.settings = settings
         self.store = store
         self.transport = transport
         self.log = log
         self.tool_hook = tool_hook
+        self.runtime = runtime
+        self.optimize = optimize and runtime is not None
+        self.cache = cache if cache is not None else FaqCache()
+        self.fixture = fixture
+        self.faq_control = faq_control
         self.tools = TOOLS if tool_names is None else [
             tool for tool in TOOLS if tool["function"]["name"] in tool_names
         ]
         self.tool_names = frozenset(tool["function"]["name"] for tool in self.tools)
 
     async def run(self, session_id: str, question: str, focus: list[str], observation: Observation) -> AssistantReply:
+        if not self.runtime:
+            return await self._run_tools(session_id, question, focus, observation)
+        faq = match_faq(question) if self.optimize or self.faq_control else None
+        try:
+            if faq:
+                return await self._run_faq(session_id, faq, observation)
+            async with self._admit(session_id, observation):
+                return await self._run_tools(session_id, question, focus, observation)
+        except RuntimeRejected as error:
+            observation.status = error.kind
+            return self._plain(session_id, error.message + CATALOG_FALLBACK, kind="tool_error")
+        except UpstreamError:
+            if not self.optimize:
+                raise
+            observation.status = "degraded"
+            return self._plain(session_id, "ИИ-помощник временно недоступен." + CATALOG_FALLBACK, kind="tool_error")
+
+    @asynccontextmanager
+    async def _admit(self, session_id, observation):
+        self.runtime.check_request(observation.scope, session_id)
+        started = perf_counter()
+        try:
+            async with self.runtime.slot() as queue_ms:
+                observation.queue_ms += queue_ms
+                yield
+        except RuntimeRejected as error:
+            if error.kind == "busy":
+                observation.queue_ms += elapsed_ms(started)
+            raise
+
+    def _plain(self, session_id, message, *, kind="answer"):
+        return AssistantReply(session_id=session_id, kind=kind, message=message,
+                              profession_ids=[], sources=[], trace=[], proposal=None,
+                              plan=self.store.plan(session_id))
+
+    async def _run_faq(self, session_id, faq, observation):
+        model = self.settings.assistant_model if self.settings.local_ai or self.faq_control else ECONOMY_MODEL
+        key = (faq.key, model)
+        if not self.settings.ai_enabled:
+            observation.status = "degraded"
+            return self._plain(session_id, faq.fallback)
+        started = perf_counter()
+        async with (nullcontext() if self.faq_control else self.cache.lock(key)):
+            observation.queue_ms += elapsed_ms(started)
+            cached = None if self.faq_control else self.cache.get(key)
+            if cached is not None:
+                observation.cache = "hit"
+                return self._plain(session_id, cached)
+            observation.cache = "bypass" if self.faq_control else "miss"
+            async with self._admit(session_id, observation):
+                payload = {"model": model, "messages": faq.messages(), "max_tokens": 128,
+                           "temperature": 0, "stream": False}
+                try:
+                    async with httpx.AsyncClient(transport=self.transport, timeout=self.settings.timeout_seconds,
+                                                 trust_env=False) as client:
+                        async with asyncio.timeout(RUN_TIMEOUT_SECONDS):
+                            message, calls = await self._send(client, payload, 1, observation)
+                    validated = validate_faq_answer(faq, message["content"]) if not calls else None
+                except (UpstreamError, TimeoutError, httpx.RequestError, httpx.HTTPStatusError):
+                    validated = None
+                if validated is None:
+                    observation.status = "degraded"
+                    text = "ИИ-помощник временно недоступен. " + faq.fallback
+                else:
+                    if not self.faq_control:
+                        self.cache.put(key, validated)
+                    text = validated
+                return self._plain(session_id, text)
+
+    async def _run_tools(self, session_id, question, focus, observation) -> AssistantReply:
         run = ToolRun(self.store, session_id, focus, self.tool_hook)
         if not self.settings.ai_enabled:
             run.failure = "ИИ-помощник сейчас не подключён. Попробуйте позже."
@@ -67,8 +149,9 @@ class AssistantAgent:
             "sources": [source.model_dump() for _, source in matches],
             "previous_professions": [{"id": role_id, "name": PROFESSIONS[role_id].name} for role_id in focus],
         }
-        messages = [{"role": "system", "content": SYSTEM + "\n" + json.dumps(context, ensure_ascii=False)},
-                    {"role": "user", "content": question}]
+        messages = (compact_messages(question, focus, matches) if self.optimize else
+                    [{"role": "system", "content": SYSTEM + "\n" + json.dumps(context, ensure_ascii=False)},
+                     {"role": "user", "content": question}])
         try:
             async with httpx.AsyncClient(transport=self.transport, timeout=self.settings.timeout_seconds,
                                          trust_env=False) as client:
@@ -132,15 +215,39 @@ class AssistantAgent:
         settings = self.settings
         payload = {"model": settings.assistant_model, "messages": messages, "tools": self.tools, "tool_choice": "auto",
                    "max_tokens": 500, "temperature": 0, "stream": False}
+        return await self._send(client, payload, turn, observation)
+
+    async def _send(self, client, payload, turn, observation):
+        settings = self.settings
+        model = payload["model"]
         headers = {} if settings.local_ai else {"Authorization": f"Bearer {settings.api_key}"}
         if settings.local_ai:
             payload["reasoning_effort"] = "none"
-        elif settings.assistant_model.startswith("deepseek/"):
+        elif model.startswith("deepseek/"):
             payload["thinking"] = {"type": "disabled"}
+        if self.runtime and not settings.local_ai and not self.fixture:
+            payload["provider"] = {"max_price": {"request": self.runtime.max_charge_rub}}
 
-        with observation.model_attempt(settings.assistant_model, turn, local=settings.local_ai) as attempt:
-            response = await client.post(settings.base_url + "/chat/completions", json=payload, headers=headers)
-            response.raise_for_status()
+        try:
+            return await self._send_once(client, payload, headers, turn, observation)
+        except (TimeoutError, httpx.RequestError, httpx.HTTPStatusError) as error:
+            if not self.optimize or any(attempt.retry for attempt in observation.model_attempts):
+                raise
+            if isinstance(error, httpx.HTTPStatusError) and error.response.status_code not in {429, 500, 502, 503, 504}:
+                raise
+            if isinstance(error, httpx.HTTPStatusError) and error.response.headers.get("Retry-After"):
+                raise
+            await asyncio.sleep(0.15)
+            return await self._send_once(client, payload, headers, turn, observation)
+
+    async def _send_once(self, client, payload, headers, turn, observation):
+        local = self.settings.local_ai or self.fixture
+        usage_context = (self.runtime.attempt(observation, payload["model"], turn, local=local) if self.runtime
+                         else observation.model_attempt(payload["model"], turn, local=local))
+        with usage_context as attempt:
+            async with asyncio.timeout(self.settings.timeout_seconds):
+                response = await client.post(self.settings.base_url + "/chat/completions", json=payload, headers=headers)
+                response.raise_for_status()
             try:
                 body = response.json()
             except ValueError:

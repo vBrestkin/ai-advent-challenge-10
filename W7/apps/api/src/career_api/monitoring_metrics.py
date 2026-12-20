@@ -9,6 +9,7 @@ from .monitoring_events import MICROS, Observation
 
 _COUNTERS = (
     "career_requests_total",
+    "career_faq_cache_total",
     "career_model_attempts_total",
     "career_model_tokens_total",
     "career_model_retries_total",
@@ -20,6 +21,7 @@ _COUNTERS = (
 )
 _HISTOGRAMS = (
     "career_request_duration_seconds",
+    "career_request_queue_duration_seconds",
     "career_model_attempt_duration_seconds",
     "career_tool_duration_seconds",
 )
@@ -45,6 +47,10 @@ def measurements(event: Observation, duration_ms: int) -> Iterator[Sample]:
     request = dict(scope, kind=event.kind)
     yield _sample("career_requests_total", dict(request, status=event.status))
     yield from _latency("career_request_duration_seconds", request, duration_ms)
+    if event.queue_ms or event.model_attempts:
+        yield from _latency("career_request_queue_duration_seconds", request, event.queue_ms)
+    if event.cache != "bypass":
+        yield _sample("career_faq_cache_total", {**scope, "status": event.cache})
     for attempt in event.model_attempts:
         yield _sample("career_model_attempts_total", dict(scope, status=attempt.status))
         yield from _latency("career_model_attempt_duration_seconds", scope, attempt.duration_ms)

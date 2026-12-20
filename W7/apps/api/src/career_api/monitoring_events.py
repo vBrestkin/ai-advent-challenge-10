@@ -107,6 +107,8 @@ class Observation:
     request_id: str = field(default_factory=lambda: uuid4().hex)
     started: float = field(default_factory=perf_counter, repr=False)
     status: str = "ok"
+    queue_ms: int = 0
+    cache: str = "bypass"
     model_attempts: list[ModelAttempt] = field(default_factory=list)
     tools: list[ToolMeasurement] = field(default_factory=list)
 

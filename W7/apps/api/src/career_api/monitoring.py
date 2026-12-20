@@ -24,6 +24,8 @@ from .monitoring_metrics import measurements, prometheus
 RETENTION_MINUTES = 7 * 24 * 60
 TOP_LIMIT = 5
 TIMELINE_LIMIT = 10
+_POLICY_STATUSES = {"quota", "budget"}
+_NON_ERROR_STATUSES = _POLICY_STATUSES | {"ok"}
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS request_events (
     request_id TEXT PRIMARY KEY,
@@ -119,12 +121,14 @@ def _summarize(rows: list[sqlite3.Row], start: float, end: float, minutes: int, 
         attempts.extend(calls)
         for tool in tools:
             tools_by_name[tool["name"]].append(tool)
-    errors = sum(item["status"] != "ok" for item in details)
+    errors = sum(item["status"] not in _NON_ERROR_STATUSES for item in details)
+    limited = sum(item["status"] in _POLICY_STATUSES for item in details)
+    monitored = len(details) - limited
     priced = [item for item in details if item["cost_rub"] is not None]
     return {
         "minutes": minutes, "scope": scope, "window_start": _stamp(start), "window_end": _stamp(end),
-        "requests": {"count": len(details), "errors": errors, "error_rate": errors / len(details) if details else 0,
-                     "p95_ms": _p95([item["duration_ms"] for item in details])},
+        "requests": {"count": len(details), "monitored": monitored, "errors": errors, "limited": limited,
+                     "error_rate": errors / monitored if monitored else 0, "p95_ms": _p95([item["duration_ms"] for item in details])},
         "model": _model_summary(attempts),
         "tools": _tool_summary(tools_by_name),
         "expensive": sorted(priced, key=lambda item: item["cost_rub"], reverse=True)[:TOP_LIMIT],

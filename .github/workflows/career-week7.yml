@@ -175,7 +175,7 @@ jobs:
           APP_URL: ${{ vars.APP_URL }}
         run: |
           set -euo pipefail
-          for endpoint in /metrics /internal/monitoring/summary; do
+          for endpoint in /metrics /internal/monitoring/summary /internal/monitoring/day34; do
             status=$(curl --silent --show-error --proto '=https' --connect-timeout 5 --max-time 8 \
               --output /dev/null --write-out '%{http_code}' -- "${APP_URL%/}$endpoint")
             if [[ "$status" != 404 ]]; then

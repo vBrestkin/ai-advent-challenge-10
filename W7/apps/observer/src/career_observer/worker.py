@@ -101,7 +101,7 @@ class Worker:
             return
         requests = data["requests"]
         unhealthy = (
-            requests["count"] >= self.settings.error_min_requests
+            requests.get("monitored", requests["count"]) >= self.settings.error_min_requests
             and Decimal(str(requests["error_rate"])) >= self.settings.error_rate
         )
         incident_id = self.state.incident(scope, unhealthy)
