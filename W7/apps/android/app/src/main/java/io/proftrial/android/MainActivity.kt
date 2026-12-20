@@ -26,10 +26,11 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
-    private enum class Screen { CATALOG, ADVICE, DETAIL, TRIAL }
+    private enum class Screen { CATALOG, ROUTE, DETAIL, TRIAL }
 
     private data class Snapshot(
         val state: CareerState = CareerState(),
+        val route: AssistantState = AssistantState(),
         val screen: Screen = Screen.CATALOG,
         val previous: Screen = Screen.CATALOG,
         val question: String = "",
@@ -38,9 +39,11 @@ class MainActivity : Activity() {
     )
 
     private val executor = Executors.newSingleThreadExecutor()
-    private val session = CareerSession(CareerApi(UrlTransport(ApiEndpoint(BuildConfig.BACKEND_ORIGIN, BuildConfig.DEBUG))))
+    private val api = CareerApi(UrlTransport(ApiEndpoint(BuildConfig.BACKEND_ORIGIN, BuildConfig.DEBUG)))
+    private val session = CareerSession(api)
+    private val assistant by lazy { CareerAssistant(api, routeSessionStore()) }
     private var snapshot = Snapshot()
-    private var pending = false
+    private var pending: Screen? = null
     private lateinit var scroll: ScrollView
     private lateinit var log: File
 
@@ -63,6 +66,7 @@ class MainActivity : Activity() {
         log = File(filesDir, "android_${start}.log")
         render()
         if (snapshot.state.catalog == null) loadCatalog()
+        else if (snapshot.screen == Screen.ROUTE) restoreRoute()
     }
 
     @Suppress("DEPRECATION")
@@ -78,7 +82,7 @@ class MainActivity : Activity() {
         when (snapshot.screen) {
             Screen.TRIAL -> goTo(Screen.DETAIL)
             Screen.DETAIL -> goTo(snapshot.previous)
-            Screen.ADVICE -> goTo(Screen.CATALOG)
+            Screen.ROUTE -> goTo(Screen.CATALOG)
             Screen.CATALOG -> super.onBackPressed()
         }
     }
@@ -88,35 +92,73 @@ class MainActivity : Activity() {
         runCatching { log.appendText("$time $name\n") }
     }
 
-    private fun loadCatalog() = runRequest("catalog", session::load)
-
-    private fun requestAdvice() {
-        val question = snapshot.question
-        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
-            .hideSoftInputFromWindow(currentFocus?.windowToken, 0)
-        runRequest("recommendation") { state -> session.ask(state, question) }
+    private fun routeSessionStore(): AssistantSessionStore {
+        val preferences = getSharedPreferences("career_route", Context.MODE_PRIVATE)
+        val key = BuildConfig.BACKEND_ORIGIN
+        return object : AssistantSessionStore {
+            override var sessionId: String?
+                get() = preferences.getString(key, null)
+                set(value) {
+                    preferences.edit().putString(key, value).apply()
+                }
+        }
     }
 
-    private fun runRequest(event: String, action: (CareerState) -> CareerState) {
-        if (pending) return
-        val previous = snapshot.state.copy(error = null)
-        snapshot = snapshot.copy(state = previous)
-        pending = true
+    private fun loadCatalog() = runRequest("catalog", Screen.CATALOG) { current ->
+        current.copy(state = session.load(current.state))
+    }
+
+    private fun openRoute() {
+        goTo(Screen.ROUTE)
+        restoreRoute()
+    }
+
+    private fun restoreRoute() = runRequest("route_plan", Screen.ROUTE) { current ->
+        current.copy(route = assistant.restore(current.route))
+    }
+
+    private fun askAssistant() {
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+            .hideSoftInputFromWindow(currentFocus?.windowToken, 0)
+        runRequest("route_question", Screen.ROUTE) { current ->
+            val updated = assistant.ask(current.route, current.question)
+            current.copy(route = updated, question = if (updated.error == null) "" else current.question)
+        }
+    }
+
+    private fun decide(decision: AssistantDecision) =
+        runRequest("route_${decision.name.lowercase()}", Screen.ROUTE) { current ->
+            current.copy(route = assistant.decide(current.route, decision))
+        }
+
+    private fun runRequest(event: String, scope: Screen, action: (Snapshot) -> Snapshot) {
+        if (pending != null) return
+        if (scope == Screen.CATALOG) {
+            snapshot = snapshot.copy(state = snapshot.state.copy(error = null))
+        } else {
+            snapshot = snapshot.copy(route = snapshot.route.copy(error = null))
+        }
+        val previous = snapshot
+        pending = scope
         logEvent("${event}_requested")
         render()
         executor.submit {
             val updated = action(previous)
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
-                pending = false
-                snapshot = snapshot.copy(state = updated)
-                val outcome = when (val error = updated.error) {
-                    null -> "success"
-                    is CareerError.Server -> "server_${error.status}"
-                    else -> error.javaClass.simpleName
+                pending = null
+                snapshot = snapshot.copy(state = updated.state, route = updated.route, question = updated.question)
+                val error = if (scope == Screen.CATALOG) updated.state.error else updated.route.error
+                val outcome = when {
+                    error is CareerError.Server -> "server_${error.status}"
+                    error != null -> error.javaClass.simpleName
+                    event == "route_question" || event == "route_confirm" || event == "route_cancel" ->
+                        updated.route.turns.lastOrNull()?.kind?.name?.lowercase() ?: "success"
+                    else -> "success"
                 }
                 logEvent("${event}_$outcome")
-                render()
+                render(focusRouteResult = event == "route_question")
+                if (scope == Screen.CATALOG && snapshot.screen == Screen.ROUTE) restoreRoute()
             }
         }
     }
@@ -137,7 +179,7 @@ class MainActivity : Activity() {
         render()
     }
 
-    private fun render() {
+    private fun render(focusRouteResult: Boolean = false) {
         scroll = ScrollView(this).apply {
             setBackgroundColor(canvasColor)
             isFillViewport = true
@@ -150,7 +192,7 @@ class MainActivity : Activity() {
 
         when (snapshot.screen) {
             Screen.CATALOG -> catalogPage(column)
-            Screen.ADVICE -> advicePage(column)
+            Screen.ROUTE -> routePage(column, focusRouteResult)
             Screen.DETAIL -> detailPage(column)
             Screen.TRIAL -> trialPage(column)
         }
@@ -172,8 +214,9 @@ class MainActivity : Activity() {
                 addView(label(catalog.order.summary, 15, sandInk))
             })
         }
-        page.addView(action("Подобрать по интересам") { goTo(Screen.ADVICE) })
-        showStatus(page, "Загружаем заказ и каталог…", "Повторить загрузку", ::loadCatalog)
+        page.addView(action("Мой маршрут", onClick = ::openRoute))
+        showStatus(page, pending == Screen.CATALOG, snapshot.state.error,
+            "Загружаем заказ и каталог…", "Повторить загрузку", ::loadCatalog)
         if (catalog == null) return
 
         page.addView(label("Профессии", 24, ink, true))
@@ -189,52 +232,134 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun advicePage(page: LinearLayout) {
+    private fun routePage(page: LinearLayout, focusResult: Boolean) {
+        val state = snapshot.route
+        val busy = pending != null
         page.addView(action("← К профессиям", appearance = "secondary") { goTo(Screen.CATALOG) })
-        page.addView(stack(12).apply {
-            frame(white, 24, 19, line)
-            addView(label("Подбор по интересам", 28, ink, true))
-            addView(label("Что тебе нравится делать? Опиши интересы своими словами.", 16, muted))
-            addView(EditText(this@MainActivity).apply {
-                frame(canvasColor, 12, 12, line)
-                textSize = 16f
-                setTextColor(ink)
-                setHintTextColor(muted)
-                hint = "Например, люблю чертить и считать"
-                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
-                    InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                minLines = 3
-                maxLines = 6
-                setText(snapshot.question)
-                isEnabled = !pending
-                addTextChangedListener(object : TextWatcher {
-                    override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) {}
-                    override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
-                        snapshot = snapshot.copy(question = text?.toString().orEmpty())
-                    }
-                    override fun afterTextChanged(text: Editable?) {}
-                })
-            })
-            addView(action("Подобрать профессию") { requestAdvice() }.apply { isEnabled = !pending })
+        page.addView(stack(8).apply {
+            frame(ink, 24, 19)
+            addView(label("Мой маршрут", 30, Color.WHITE, true))
+            addView(label("Спроси про профессию или добавь мини-пробу в план.", 16, Color.rgb(227, 241, 228)))
         })
-        showStatus(page, "Подбираем профессию…", "Повторить запрос", ::requestAdvice)
-        snapshot.state.recommendation?.let { recommendation ->
-            page.addView(stack(10).apply {
-                frame(moss, 21, 17)
-                val mode = if (recommendation.mode == "demo") "Совет · Демо-режим" else "Совет · ИИ"
-                addView(label(mode, 17, ink, true))
-                addView(label(recommendation.answer, 16, ink))
-                val byId = snapshot.state.catalog?.professions.orEmpty().associateBy(Profession::id)
-                recommendation.professionIds.mapNotNull(byId::get).distinct().forEach { profession ->
-                    addView(action(profession.name) { open(profession) })
+        page.addView(routePlan(state.plan))
+        page.addView(routeForm(state.proposal != null, busy))
+        showStatus(page, pending == Screen.ROUTE, state.error, "Обращаемся к помощнику…")
+        if (state.error != null) {
+            page.addView(action("Проверить сохранённый план", appearance = "secondary", onClick = ::restoreRoute))
+        }
+
+        state.turns.dropLast(1).forEach { turn -> page.addView(routeTurn(turn, showDetails = false)) }
+        state.turns.lastOrNull()?.let { latest ->
+            val result = routeTurn(latest, showDetails = true)
+            page.addView(result)
+            state.proposal?.let { page.addView(proposalCard(it, busy)) }
+            if (latest.sources.isNotEmpty()) page.addView(sourceCard(latest.sources))
+            if (latest.trace.isNotEmpty()) page.addView(traceCard(latest.trace))
+            if (focusResult && state.error == null) {
+                scroll.post { scroll.scrollTo(0, (result.top - dp(14)).coerceAtLeast(0)) }
+            }
+        }
+    }
+
+    private fun routePlan(plan: List<PlanItem>): LinearLayout = stack(10).apply {
+        frame(sand, 22, 17)
+        addView(label("Сохранённый план", 20, sandInk, true))
+        if (plan.isEmpty()) {
+            addView(label("Пока пусто", 16, sandInk))
+        }
+        val byId = snapshot.state.catalog?.professions.orEmpty().associateBy(Profession::id)
+        plan.forEach { item ->
+            val title = byId[item.professionId]?.name ?: item.title
+            val status = if (item.status == PlanStatus.DONE) "Пройдено" else "Хочу попробовать"
+            addView(label("$title · $status", 16, sandInk))
+        }
+    }
+
+    private fun routeForm(needsDecision: Boolean, busy: Boolean): LinearLayout = stack(12).apply {
+        frame(white, 24, 19, line)
+        val afterClarification = snapshot.route.turns.lastOrNull()?.kind == AssistantKind.CLARIFICATION
+        addView(label(if (afterClarification) "Уточни свой ответ" else "Вопрос помощнику", 22, ink, true))
+        addView(EditText(this@MainActivity).apply {
+            frame(canvasColor, 12, 12, line)
+            textSize = 16f
+            setTextColor(ink)
+            setHintTextColor(muted)
+            hint = if (afterClarification) "Расскажи подробнее" else "Например, хочу проверить размеры подставки"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2
+            maxLines = 5
+            setText(snapshot.question)
+            isEnabled = !busy && !needsDecision
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
+                    snapshot = snapshot.copy(question = text?.toString().orEmpty())
                 }
+                override fun afterTextChanged(text: Editable?) {}
             })
+        })
+        addView(action("Отправить вопрос", onClick = ::askAssistant).apply { isEnabled = !busy && !needsDecision })
+        if (needsDecision) {
+            addView(label("Сначала подтверди или отмени предложение.", 15, muted))
+        }
+    }
+
+    private fun routeTurn(turn: AssistantTurn, showDetails: Boolean): LinearLayout = stack(8).apply {
+        frame(if (turn.kind == AssistantKind.TOOL_ERROR) rose else moss, 21, 17)
+        turn.question?.let { question -> addView(label("Ты: $question", 15, muted)) }
+        val heading = when (turn.kind) {
+            AssistantKind.ANSWER -> "Помощник"
+            AssistantKind.CLARIFICATION -> "Помощник уточняет"
+            AssistantKind.CONFIRMATION -> "Предложение помощника"
+            AssistantKind.TOOL_ERROR -> "Ошибка инструмента"
+        }
+        addView(label(heading, 18, ink, true))
+        addView(label(turn.message, 16, ink))
+        if (showDetails) {
+            val byId = snapshot.state.catalog?.professions.orEmpty().associateBy(Profession::id)
+            turn.professionIds.mapNotNull(byId::get).distinct().forEach { profession ->
+                addView(action(profession.name) { open(profession) })
+            }
+        }
+    }
+
+    private fun proposalCard(proposal: AssistantProposal, busy: Boolean): LinearLayout = stack(8).apply {
+        frame(sand, 20, 16)
+        addView(label("Нужно подтверждение", 20, sandInk, true))
+        addView(label(proposal.title, 16, sandInk))
+        val confirmLabel = if (proposal.operation == PlanOperation.SAVE) "Сохранить маршрут" else "Обновить маршрут"
+        addView(action(confirmLabel) { decide(AssistantDecision.CONFIRM) }.apply { isEnabled = !busy })
+        addView(action("Отменить", appearance = "secondary") { decide(AssistantDecision.CANCEL) }.apply {
+            isEnabled = !busy
+        })
+    }
+
+    private fun sourceCard(sources: List<AssistantSource>): LinearLayout = stack(8).apply {
+        frame(white, 20, 17, line)
+        addView(label("Источники", 19, ink, true))
+        sources.forEach { source ->
+            addView(label(source.title, 16, ink, true))
+            addView(label(source.excerpt, 15, muted))
+        }
+    }
+
+    private fun traceCard(trace: List<AssistantTrace>): LinearLayout = stack(7).apply {
+        frame(white, 20, 17, line)
+        addView(label("Что сделал помощник", 19, ink, true))
+        trace.forEach { entry ->
+            val status = when (entry.status) {
+                TraceStatus.OK -> "выполнено"
+                TraceStatus.ERROR -> "ошибка"
+                TraceStatus.PENDING -> "ждёт решения"
+            }
+            addView(label("${entry.tool} · $status", 15, muted))
         }
     }
 
     private fun detailPage(page: LinearLayout) {
         val profession = requireNotNull(snapshot.profession)
-        val back = if (snapshot.previous == Screen.ADVICE) "← К подбору" else "← К профессиям"
+        val back = if (snapshot.previous == Screen.ROUTE) "← К маршруту" else "← К профессиям"
         page.addView(action(back, appearance = "secondary") { goTo(snapshot.previous) })
         page.addView(stack(10).apply {
             frame(ink, 24, 19)
@@ -291,27 +416,37 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showStatus(page: LinearLayout, working: String, retry: String, onRetry: () -> Unit) {
-        if (pending) {
+    private fun showStatus(
+        page: LinearLayout,
+        isWorking: Boolean,
+        error: CareerError?,
+        working: String,
+        retry: String? = null,
+        onRetry: (() -> Unit)? = null,
+    ) {
+        if (isWorking) {
             page.addView(label(working, 16, muted).apply {
                 accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             })
             return
         }
-        val error = snapshot.state.error ?: return
+        error ?: return
         page.addView(stack(8).apply {
             frame(rose, 20, 16)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             val message = when (error) {
                 CareerError.EmptyQuestion -> "Напиши, что тебе интересно."
                 CareerError.QuestionTooLong -> "Сократи вопрос до 400 символов."
+                CareerError.DecisionRequired -> "Сначала подтверди или отмени предложение."
+                CareerError.ExpiredSession -> "Сессия завершилась. Отправь вопрос ещё раз, чтобы начать новый маршрут."
+                CareerError.ExpiredProposal -> "Предложение уже закрыто или устарело. Проверь сохранённый план."
                 CareerError.Network -> "Сервер недоступен. Проверь подключение и попробуй ещё раз."
                 CareerError.Timeout -> "Сервер долго отвечает. Попробуй ещё раз."
                 CareerError.Protocol -> "Сервер прислал ответ в неожиданном формате."
                 is CareerError.Server -> "Сервер вернул ошибку ${error.status}."
             }
             addView(label(message, 16, roseInk, true))
-            if (error != CareerError.EmptyQuestion && error != CareerError.QuestionTooLong) {
+            if (retry != null && onRetry != null) {
                 addView(action(retry, appearance = "secondary", onClick = onRetry))
             }
         })

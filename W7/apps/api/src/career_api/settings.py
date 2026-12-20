@@ -17,6 +17,8 @@ class Settings:
     timeout_seconds: float
     version: str
     log_dir: Path
+    state_dir: Path
+    assistant_model: str
 
     @property
     def local_ai(self):
@@ -40,11 +42,17 @@ class Settings:
         if not 0.1 <= timeout <= 60:
             raise ValueError("AI_TIMEOUT_SECONDS должен быть в пределах от 0.1 до 60.")
         default_model = DEFAULT_POLZA_MODEL if base_url == POLZA_BASE_URL else DEFAULT_LOCAL_MODEL
+        model = os.environ.get("POLZA_MODEL", "").strip() or default_model
+        explicit_log_dir = os.environ.get("APP_LOG_DIR")
+        log_dir = Path(explicit_log_dir or ".lab/logs")
+        state_dir = log_dir / "assistant-state" if explicit_log_dir else Path(".lab/state")
         return cls(
             base_url=base_url,
-            model=os.environ.get("POLZA_MODEL", "").strip() or default_model,
+            model=model,
             api_key=os.environ.get("POLZA_API_KEY", "").strip(),
             timeout_seconds=timeout,
             version=os.environ.get("APP_VERSION", "").strip() or "dev",
-            log_dir=Path(os.environ.get("APP_LOG_DIR", ".lab/logs")),
+            log_dir=log_dir,
+            state_dir=Path(os.environ.get("APP_STATE_DIR") or state_dir),
+            assistant_model=os.environ.get("ASSISTANT_MODEL", "").strip() or model,
         )
