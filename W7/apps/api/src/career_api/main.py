@@ -1,4 +1,6 @@
 from datetime import UTC, datetime
+from ipaddress import ip_address
+import os
 import sqlite3
 from time import perf_counter
 from typing import Annotated, Callable
@@ -10,7 +12,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from .assistant_agent import AssistantAgent
+from .assistant_agent import AssistantAgent, CATALOG_FALLBACK
 from .assistant_contract import ActionDecision, AssistantQuestion, AssistantReply, Plan, SessionId
 from .assistant_store import AssistantStore, StateError
 from .catalog import CATALOG, demo_recommendation
@@ -18,6 +20,7 @@ from .models import Catalog, ErrorResponse, Health, Question, Recommendation
 from .monitoring import Monitoring, RETENTION_MINUTES
 from .monitoring_events import ScopeFilter
 from .recommend import UpstreamError, recommend_with_ai
+from .runtime_limits import RuntimeConfig, RuntimeLimits, RuntimeRejected
 from .settings import Settings
 
 
@@ -34,6 +37,20 @@ def _request_error(error: Exception) -> str:
     return "internal_error"
 
 
+def _recommendation_visitor(request: Request, *, trust_edge: bool) -> str:
+    peer = request.client.host if request.client else "unknown"
+    if trust_edge:
+        try:
+            address = ip_address(peer)
+            if address.is_private and not address.is_loopback:
+                # In the private deployment network, Caddy is the public edge
+                # and replaces any visitor-supplied forwarding address.
+                peer = str(ip_address(request.headers.get("X-Forwarded-For", "")))
+        except ValueError:
+            pass
+    return f"recommendation:{peer}"
+
+
 def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
                assistant_tool_hook: Callable[[str], None] | None = None) -> FastAPI:
     settings = Settings.from_env()
@@ -47,7 +64,10 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
             file.write(f"{datetime.now(UTC).isoformat(timespec='seconds')} {event} {detail}\n")
 
     assistant_store = AssistantStore(settings.state_dir)
-    assistant = AssistantAgent(settings, assistant_store, ai_transport, log, assistant_tool_hook)
+    runtime_config = RuntimeConfig.from_env()
+    trust_edge = os.environ.get("AI_RUNTIME_USE_EDGE_IDENTITY") == "1"
+    runtime = RuntimeLimits(runtime_config, settings.state_dir) if runtime_config else None
+    assistant = AssistantAgent(settings, assistant_store, ai_transport, log, assistant_tool_hook, runtime=runtime)
     monitoring = Monitoring(settings.monitoring_state_dir, settings.monitoring_pricing)
 
     @app.exception_handler(RequestValidationError)
@@ -82,12 +102,23 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
                    502: {"model": ErrorResponse, "description": "Ошибка провайдера модели"},
                    504: {"model": ErrorResponse, "description": "Истекло время ожидания модели"}},
     )
-    async def recommendation(body: Question):
+    async def recommendation(body: Question, request: Request):
         started = perf_counter()
         try:
             async with monitoring.observe("recommendation", log, error_category=_request_error) as event:
                 if settings.ai_enabled:
-                    result = await recommend_with_ai(body.question, settings, ai_transport, event)
+                    if runtime is None:
+                        result = await recommend_with_ai(body.question, settings, ai_transport, event)
+                    else:
+                        try:
+                            runtime.check_request("production", _recommendation_visitor(request, trust_edge=trust_edge))
+                            async with runtime.slot() as queue_ms:
+                                event.queue_ms = queue_ms
+                                result = await recommend_with_ai(body.question, settings, ai_transport, event, runtime=runtime)
+                        except (RuntimeRejected, UpstreamError) as error:
+                            event.status = error.kind if isinstance(error, RuntimeRejected) else "degraded"
+                            detail = error.message if isinstance(error, RuntimeRejected) else error.public_detail
+                            return Recommendation(answer=detail + CATALOG_FALLBACK, profession_ids=[], mode="demo")
                     reply = Recommendation(answer=result.answer, profession_ids=result.profession_ids, mode="ai")
                 else:
                     answer, ids = demo_recommendation(body.question)
@@ -110,7 +141,7 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
             async with monitoring.observe("assistant", log, error_category=_request_error) as event:
                 session_id, focus = assistant_store.session(body.session_id)
                 reply = await assistant.run(session_id, body.question, focus, event)
-                if reply.kind == "tool_error":
+                if reply.kind == "tool_error" and event.status == "ok":
                     event.status = reply.kind
         except UpstreamError as error:
             raise HTTPException(status_code=error.status_code, detail=error.public_detail) from None
@@ -174,6 +205,10 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
         return {"request_id": event.request_id, "kind": kind, "trace": reply.trace,
                 "fault_triggered": fault_triggered}
 
+    if runtime and os.environ.get("AI_DAY34_CANARY_ENABLED") == "1":
+        from .day34_canary import day34_router
+
+        app.include_router(day34_router(settings, runtime, monitoring, ai_transport, log))
     return app
 
 

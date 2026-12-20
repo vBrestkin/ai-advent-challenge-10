@@ -100,7 +100,7 @@
             "type": "prometheus",
             "uid": "career-prometheus"
           },
-          "expr": "(sum(increase(career_requests_total{scope=\"$scope\",status!=\"ok\"}[5m])) or vector(0)) / clamp_min(sum(increase(career_requests_total{scope=\"$scope\"}[5m])), 1)",
+          "expr": "(sum(increase(career_requests_total{scope=\"$scope\",status!~\"ok|quota|budget\"}[5m])) or vector(0)) / clamp_min(sum(increase(career_requests_total{scope=\"$scope\",status!~\"quota|budget\"}[5m])), 1)",
           "legendFormat": "Доля ошибок",
           "refId": "A"
         }

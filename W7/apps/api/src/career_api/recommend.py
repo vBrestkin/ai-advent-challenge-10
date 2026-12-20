@@ -6,6 +6,7 @@ import httpx
 from .catalog import CATALOG
 from .models import RecommendationContent
 from .monitoring_events import Observation
+from .runtime_limits import RuntimeLimits
 from .settings import Settings
 
 
@@ -39,6 +40,7 @@ class UpstreamError(Exception):
 
 async def recommend_with_ai(
     question: str, settings: Settings, transport: httpx.AsyncBaseTransport | None, observation: Observation,
+    *, runtime: RuntimeLimits | None = None,
 ) -> RecommendationContent:
     headers = {} if settings.local_ai else {"Authorization": f"Bearer {settings.api_key}"}
     body = {
@@ -54,9 +56,13 @@ async def recommend_with_ai(
             "type": "json_schema",
             "json_schema": {"name": "career_recommendation", "schema": _RECOMMENDATION_SCHEMA, "strict": True},
         }
+    if runtime and not settings.local_ai:
+        body["provider"] = {"max_price": {"request": runtime.max_charge_rub}}
+    attempt_context = (runtime.attempt(observation, settings.model, 1, local=settings.local_ai) if runtime
+                       else observation.model_attempt(settings.model, 1, local=settings.local_ai))
     try:
         async with httpx.AsyncClient(transport=transport, timeout=settings.timeout_seconds, trust_env=False) as client:
-            with observation.model_attempt(settings.model, 1, local=settings.local_ai) as attempt:
+            with attempt_context as attempt:
                 async with asyncio.timeout(settings.timeout_seconds):
                     response = await client.post(settings.base_url + "/chat/completions", json=body, headers=headers)
                     response.raise_for_status()
