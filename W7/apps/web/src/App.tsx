@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useState } from "react";
-import { getCatalog, getRecommendation, type Catalog, type Profession, type Recommendation } from "./api";
+import { useEffect, useState } from "react";
+import { getCatalog, type Catalog, type Profession } from "./api";
+import CareerAssistant from "./CareerAssistant";
 
 const professionMarks: Record<string, string> = {
   quality: "◎",
@@ -8,8 +9,6 @@ const professionMarks: Record<string, string> = {
   warehouse: "▤",
   accounting: "≋",
 };
-
-const example = "Мне нравится проверять детали по чертежу и замечать расхождения.";
 
 function ProfessionCard({ profession }: { profession: Profession }) {
   const [showTrial, setShowTrial] = useState(false);
@@ -60,89 +59,6 @@ function ProfessionCard({ profession }: { profession: Profession }) {
         </fieldset>
       )}
     </article>
-  );
-}
-
-function CareerAssistant({ professions }: { professions: Profession[] }) {
-  const [question, setQuestion] = useState("");
-  const [pending, setPending] = useState(false);
-  const [answer, setAnswer] = useState<Recommendation | null>(null);
-  const [error, setError] = useState("");
-
-  async function recommend(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!question.trim() || pending) return;
-    setPending(true);
-    setAnswer(null);
-    setError("");
-    try {
-      setAnswer(await getRecommendation(question.trim()));
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Не удалось получить подсказку.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  const targets = answer?.profession_ids.flatMap((id) => {
-    const profession = professions.find((item) => item.id === id);
-    return profession ? [profession] : [];
-  }) ?? [];
-
-  return (
-    <section className="assistant" id="assistant" aria-labelledby="assistant-title">
-      <div className="assistant-copy">
-        <h2 id="assistant-title">Что мне<br className="assistant-break" /> подойдёт?</h2>
-        <p>Расскажи о том, что тебе нравится. Помощник предложит, с какой профессии начать.</p>
-      </div>
-      <div className="assistant-panel">
-        <form onSubmit={recommend}>
-          <label htmlFor="interest">Что тебе нравится делать?</label>
-          <textarea
-            id="interest"
-            value={question}
-            required
-            maxLength={400}
-            disabled={pending}
-            rows={3}
-            placeholder="Например, люблю искать ошибки и работать по чертежу"
-            aria-describedby="interest-help"
-            onChange={(event) => {
-              setQuestion(event.target.value);
-              setError("");
-            }}
-          />
-          <p id="interest-help" className="form-hint">Достаточно пары фраз об интересах.</p>
-          <div className="form-actions">
-            <button className="button button-accent" type="submit" disabled={pending || !question.trim()}>
-              {error ? "Повторить запрос" : "Получить подсказку"}
-              <span aria-hidden="true">↗</span>
-            </button>
-            <button className="example-button" type="button" disabled={pending} onClick={() => {
-              setQuestion(example);
-              setError("");
-            }}>
-              Подставить пример
-            </button>
-          </div>
-        </form>
-        {pending && <p role="status" className="feedback-panel">Подбираем профессии…</p>}
-        {error && <p role="alert" className="feedback-panel feedback-error">{error}</p>}
-        {answer && (
-          <div className="feedback-panel feedback-answer" aria-live="polite">
-            <span className="answer-mode">{answer.mode === "ai" ? "ИИ" : "Демо-режим"}</span>
-            <p>{answer.answer}</p>
-            {!!targets.length && (
-              <ul className="answer-links">
-                {targets.map((profession) => (
-                  <li key={profession.id}><a href={`#profession-${profession.id}`}>{profession.name}</a></li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 

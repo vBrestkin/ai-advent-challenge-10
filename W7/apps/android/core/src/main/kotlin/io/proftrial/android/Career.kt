@@ -1,5 +1,6 @@
 package io.proftrial.android
 
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
@@ -34,53 +35,50 @@ data class Trial(
 
 data class TrialFeedback(val correct: Boolean, val explanation: String)
 data class Catalog(val order: Order, val professions: List<Profession>)
-data class Recommendation(val answer: String, val professionIds: List<String>, val mode: String)
 data class CareerState(
     val catalog: Catalog? = null,
-    val recommendation: Recommendation? = null,
     val error: CareerError? = null,
 )
 
 sealed interface CareerError {
     data object EmptyQuestion : CareerError
     data object QuestionTooLong : CareerError
+    data object DecisionRequired : CareerError
+    data object ExpiredSession : CareerError
+    data object ExpiredProposal : CareerError
     data object Network : CareerError
     data object Timeout : CareerError
     data object Protocol : CareerError
     data class Server(val status: Int) : CareerError
 }
 
-private class CareerApiException(val error: CareerError) : RuntimeException()
+internal class CareerApiException(val error: CareerError) : RuntimeException()
 
 class CareerSession(private val api: CareerApi) {
-    fun load(previous: CareerState): CareerState = apply(previous) {
+    fun load(previous: CareerState): CareerState = onCareerError(
+        onError = { previous.copy(error = it) },
+    ) {
         previous.copy(catalog = api.catalog(), error = null)
     }
-
-    fun ask(previous: CareerState, question: String): CareerState {
-        val trimmed = question.trim()
-        val draft = previous.copy(recommendation = null)
-        if (trimmed.isEmpty()) return draft.copy(error = CareerError.EmptyQuestion)
-        if (Character.codePointCount(trimmed, 0, trimmed.length) > 400) {
-            return draft.copy(error = CareerError.QuestionTooLong)
-        }
-
-        return apply(draft) { draft.copy(recommendation = api.recommend(trimmed), error = null) }
-    }
-
-    private inline fun apply(previous: CareerState, action: () -> CareerState): CareerState =
-        try {
-            action()
-        } catch (error: CareerApiException) {
-            previous.copy(error = error.error)
-        } catch (_: SocketTimeoutException) {
-            previous.copy(error = CareerError.Timeout)
-        } catch (_: IOException) {
-            previous.copy(error = CareerError.Network)
-        }
 }
 
-data class HttpRequest(val method: String, val path: String, val body: String? = null)
+internal inline fun <T> onCareerError(onError: (CareerError) -> T, action: () -> T): T =
+    try {
+        action()
+    } catch (error: CareerApiException) {
+        onError(error.error)
+    } catch (_: SocketTimeoutException) {
+        onError(CareerError.Timeout)
+    } catch (_: IOException) {
+        onError(CareerError.Network)
+    }
+
+data class HttpRequest(
+    val method: String,
+    val path: String,
+    val body: String? = null,
+    val headers: Map<String, String> = emptyMap(),
+)
 data class HttpResponse(val status: Int, val body: String)
 
 fun interface Transport {
@@ -114,12 +112,75 @@ class CareerApi(private val transport: Transport) {
         return Catalog(Order(order.string("title"), order.string("summary")), professions)
     }
 
-    fun recommend(question: String): Recommendation {
-        val body = JsonObject().apply { addProperty("question", question) }.toString()
-        val json = requestJson(HttpRequest("POST", "/api/v1/recommendations", body))
-        val mode = json.string("mode").takeIf { it == "ai" || it == "demo" } ?: invalidJson()
-        return Recommendation(json.string("answer"), json.strings("profession_ids"), mode)
+    internal fun assistant(question: String, sessionId: String?): AssistantReply {
+        val body = JsonObject().apply {
+            addProperty("question", question)
+            if (sessionId != null) addProperty("session_id", sessionId)
+        }
+        return requestJson(HttpRequest("POST", "/api/v1/assistant", body.toString())).assistantReply()
     }
+
+    internal fun decide(actionId: String, sessionId: String, decision: AssistantDecision): AssistantReply {
+        val body = JsonObject().apply {
+            addProperty("session_id", sessionId)
+            addProperty("decision", decision.name.lowercase())
+        }
+        return requestJson(HttpRequest("POST", "/api/v1/assistant/actions/$actionId", body.toString()))
+            .assistantReply()
+    }
+
+    internal fun plan(sessionId: String): List<PlanItem> = requestJson(
+        HttpRequest("GET", "/api/v1/assistant/plan", headers = mapOf("X-Career-Session" to sessionId)),
+    ).planItems()
+
+    private fun JsonObject.assistantReply(): AssistantReply {
+        val sessionId = string("session_id")
+        if (sessionId.isBlank() || sessionId.any { it.isISOControl() }) invalidJson()
+        val kind = enumField<AssistantKind>("kind")
+        val proposal = get("proposal")?.takeUnless(JsonElement::isJsonNull)?.let { value ->
+            val item = value.asObject()
+            val actionId = item.string("id")
+            if (!actionId.matches(Regex("[a-zA-Z0-9_-]{1,200}"))) invalidJson()
+            AssistantProposal(
+                actionId,
+                item.enumField("operation"),
+                item.string("title"),
+                item.string("profession_id"),
+            )
+        }
+        if (kind == AssistantKind.CONFIRMATION && proposal == null) invalidJson()
+        return AssistantReply(
+            sessionId,
+            AssistantTurn(
+                null,
+                kind,
+                string("message"),
+                strings("profession_ids"),
+                array("sources").map { value ->
+                    val item = value.asObject()
+                    AssistantSource(item.string("id"), item.string("title"), item.string("excerpt"))
+                },
+                array("trace").map { value ->
+                    val item = value.asObject()
+                    AssistantTrace(item.string("tool"), item.enumField("status"))
+                },
+            ),
+            proposal,
+            planItems(),
+        )
+    }
+
+    private fun JsonObject.planItems(): List<PlanItem> = array("plan").map { value ->
+        val item = value.asObject()
+        PlanItem(item.string("profession_id"), item.string("title"), item.enumField("status"))
+    }
+
+    private inline fun <reified T : Enum<T>> JsonObject.enumField(name: String): T {
+        val value = string(name)
+        return enumValues<T>().firstOrNull { it.name.lowercase() == value } ?: invalidJson()
+    }
+
+    private fun JsonElement.asObject(): JsonObject = if (isJsonObject) asJsonObject else invalidJson()
 
     private fun requestJson(request: HttpRequest): JsonObject {
         val response = transport.request(request)
@@ -172,6 +233,7 @@ class UrlTransport(private val endpoint: ApiEndpoint) : Transport {
             connection.instanceFollowRedirects = false
             connection.requestMethod = request.method
             connection.setRequestProperty("Accept", "application/json")
+            request.headers.forEach { (name, value) -> connection.setRequestProperty(name, value) }
             connection.connectTimeout = 4_000
             connection.readTimeout = 45_000
             request.body?.let { body ->

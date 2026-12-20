@@ -1,9 +1,7 @@
 package io.proftrial.android
 
 import java.io.IOException
-import java.net.SocketTimeoutException
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -31,58 +29,12 @@ class CareerBehaviorTest {
     }
 
     @Test
-    fun `given interests when student asks advice then trimmed question and demo recommendation are used`() {
-        val loaded = session.load(CareerState())
-        requests.clear()
-        nextResponse = HttpResponse(
-            200,
-            """{"answer":"Попробуй ЧПУ.","profession_ids":["cnc"],"mode":"demo"}""",
-        )
-
-        val advised = session.ask(loaded, "  Люблю геометрию  ")
-
-        val sent = requests.single()
-        assertEquals("/api/v1/recommendations", sent.path)
-        assertEquals("POST", sent.method)
-        assertEquals("""{"question":"Люблю геометрию"}""", sent.body)
-        assertEquals(Recommendation("Попробуй ЧПУ.", listOf("cnc"), "demo"), advised.recommendation)
-        assertEquals("Оператор ЧПУ", advised.catalog?.professions?.single()?.name)
-    }
-
-    @Test
     fun `given a mini trial when student picks two different options then explanation accompanies both results`() {
         val trial = session.load(CareerState()).catalog!!.professions.single().trial
 
         assertEquals(TrialFeedback(false, "Сверь размер с чертежом."), trial.choose(0))
         assertEquals(TrialFeedback(true, "Сверь размер с чертежом."), trial.choose(1))
         assertNull(trial.choose(2))
-    }
-
-    @Test
-    fun `given no question when student submits then a validation error appears without a request`() {
-        val state = session.ask(CareerState(), "  ")
-
-        assertTrue(requests.isEmpty())
-        assertEquals(CareerError.EmptyQuestion, state.error)
-    }
-
-    @Test
-    fun `given 400 Unicode characters when student submits then question is sent`() {
-        val question = "🌱".repeat(400)
-        nextResponse = HttpResponse(200, """{"answer":"Совет","profession_ids":[],"mode":"demo"}""")
-
-        val state = session.ask(CareerState(), question)
-
-        assertNull(state.error)
-        assertEquals(1, requests.size)
-    }
-
-    @Test
-    fun `given more than 400 characters when student submits then validation stays local`() {
-        val state = session.ask(CareerState(), "я".repeat(401))
-
-        assertEquals(CareerError.QuestionTooLong, state.error)
-        assertTrue(requests.isEmpty())
     }
 
     @Test
@@ -97,18 +49,6 @@ class CareerBehaviorTest {
         val recovered = session.load(disconnected)
         assertNotNull(recovered.catalog)
         assertNull(recovered.error)
-    }
-
-    @Test
-    fun `given recommendation timeout when submitting then keep existing catalog and report timeout`() {
-        val loaded = session.load(CareerState())
-        failure = SocketTimeoutException()
-
-        val timedOut = session.ask(loaded, "Люблю физику")
-
-        assertEquals(CareerError.Timeout, timedOut.error)
-        assertEquals(loaded.catalog, timedOut.catalog)
-        assertNull(timedOut.recommendation)
     }
 
     @Test
@@ -128,15 +68,6 @@ class CareerBehaviorTest {
         val state = session.load(loaded)
         assertEquals(CareerError.Server(503), state.error)
         assertEquals(loaded.catalog, state.catalog)
-    }
-
-    @Test
-    fun `given demo and ai modes when each is returned then they remain distinct`() {
-        nextResponse = HttpResponse(200, """{"answer":"Совет","profession_ids":[],"mode":"ai"}""")
-        val state = session.ask(CareerState(), "Люблю числа")
-
-        assertEquals("ai", state.recommendation?.mode)
-        assertFalse(state.recommendation?.mode == "demo")
     }
 
     @Test

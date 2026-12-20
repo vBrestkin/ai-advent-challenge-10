@@ -19,10 +19,34 @@ export interface Catalog {
   professions: Profession[];
 }
 
-export interface Recommendation {
-  answer: string;
+export interface PlanItem {
+  profession_id: string;
+  title: string;
+  status: "want_to_try" | "done";
+}
+
+export interface Proposal {
+  id: string;
+  operation: "save" | "update";
+  title: string;
+  profession_id: string;
+}
+
+export interface AssistantReply {
+  session_id: string;
+  kind: "answer" | "clarification" | "confirmation" | "tool_error";
+  message: string;
   profession_ids: string[];
-  mode: "ai" | "demo";
+  sources: { id: string; title: string; excerpt: string }[];
+  trace: { tool: string; status: "ok" | "error" | "pending" }[];
+  proposal: Proposal | null;
+  plan: PlanItem[];
+}
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
 }
 
 function errorMessage(detail: unknown) {
@@ -38,6 +62,7 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
   try {
     response = await fetch(`/api/v1/${path}`, {
       ...options,
+      redirect: "error",
       signal: options.signal ?? AbortSignal.timeout(45_000),
     });
   } catch (error) {
@@ -49,7 +74,10 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new Error(errorMessage(body?.detail) || "Сервис временно недоступен. Попробуй ещё раз.");
+    throw new ApiError(
+      errorMessage(body?.detail) || "Сервис временно недоступен. Попробуй ещё раз.",
+      response.status,
+    );
   }
 
   try {
@@ -63,10 +91,25 @@ export function getCatalog(signal: AbortSignal) {
   return request<Catalog>("professions", { signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) });
 }
 
-export function getRecommendation(question: string) {
-  return request<Recommendation>("recommendations", {
+function postAssistant(path: string, data: object) {
+  return request<AssistantReply>(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify(data),
+  });
+}
+
+export function askAssistant(question: string, sessionId: string | null) {
+  return postAssistant("assistant", sessionId ? { question, session_id: sessionId } : { question });
+}
+
+export function decideAssistantAction(actionId: string, sessionId: string, decision: "confirm" | "cancel") {
+  return postAssistant(`assistant/actions/${encodeURIComponent(actionId)}`, { session_id: sessionId, decision });
+}
+
+export function getAssistantPlan(sessionId: string, signal: AbortSignal) {
+  return request<{ plan: PlanItem[] }>("assistant/plan", {
+    headers: { "X-Career-Session": sessionId },
+    signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
   });
 }
