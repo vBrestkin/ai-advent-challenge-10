@@ -1,0 +1,65 @@
+#!/bin/bash -p
+set -euo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+
+release_root=/opt/profession-trial
+receiver=/usr/local/sbin/profession-trial-release
+source_root=$(cd -- "$(dirname -- "$0")" && pwd -P)
+base=$release_root/compose.yaml
+overlay=$release_root/compose.monitoring.yaml
+password=$release_root/.lab/grafana-admin-password
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+(( EUID == 0 && $# == 0 )) || fail 'Run this provisioning script as root from a reviewed repository checkout.'
+[[ -f $receiver && ! -L $receiver && $(stat -c %u -- "$receiver") == 0 ]] \
+    || fail 'The existing root-owned Career Workshop release receiver is required.'
+[[ -f $base && -f $release_root/.env && -f $release_root/current-release ]] \
+    || fail 'Install and deploy the base Career Workshop service first.'
+[[ ! -L $release_root && ! -L $release_root/.lab ]] || fail 'The release and secret directories must not be symlinks.'
+
+exec 9>"$release_root/.deploy.lock"
+/usr/bin/flock --exclusive --timeout 120 9 || fail 'Another release holds the deployment lock.'
+current=$(<"$release_root/current-release")
+[[ $current =~ ^[0-9a-f]{40}$ ]] || fail 'The active release marker was invalid.'
+
+staging=$(mktemp -d "$release_root/.monitoring-install.XXXXXX")
+receiver_next=$(mktemp "${receiver}.XXXXXX")
+trap 'rm -rf -- "$staging"; rm -f -- "$receiver_next"' EXIT
+
+install -m 0644 -- "$source_root/compose.monitoring.yaml" "$staging/compose.monitoring.yaml"
+install -o root -g root -m 0755 -- "$source_root/profession-trial-release" "$receiver_next"
+/bin/bash -n "$receiver_next"
+
+install -d -m 0700 -- "$release_root/.lab"
+if [[ ! -e $password ]]; then
+    openssl rand -hex 32 >"$staging/grafana-admin-password"
+    install -o root -g root -m 0444 -- "$staging/grafana-admin-password" "$password"
+fi
+[[ -f $password && ! -L $password && -s $password ]] || fail 'The Grafana password file was invalid.'
+
+docker_compose=(/usr/bin/env -i PATH="$PATH" HOME=/root LC_ALL=C APP_VERSION="$current" /usr/bin/docker compose
+    --project-directory "$release_root" --env-file "$release_root/.env" --file "$base" --file "$staging/compose.monitoring.yaml")
+"${docker_compose[@]}" config --quiet
+"${docker_compose[@]}" pull --policy always prometheus grafana
+/usr/bin/docker run --rm --network none --entrypoint /bin/promtool \
+    --mount "type=bind,source=$source_root/monitoring/prometheus.yml,target=/etc/prometheus/prometheus.yml,readonly" \
+    prom/prometheus:v3.17.0 check config /etc/prometheus/prometheus.yml
+
+assets=(prometheus.yml grafana/provisioning/datasources/prometheus.yaml
+    grafana/provisioning/dashboards/career.yaml grafana/dashboards/career-workshop.json)
+for asset in "${assets[@]}"; do
+    install -d -m 0755 -- "$(dirname -- "$release_root/ops/monitoring/$asset")"
+    install -m 0644 -- "$source_root/monitoring/$asset" "$staging/asset"
+    mv -f -- "$staging/asset" "$release_root/ops/monitoring/$asset"
+done
+if [[ ! -e $release_root/release-receiver.before-monitoring ]]; then
+    install -m 0700 -- "$receiver" "$release_root/release-receiver.before-monitoring"
+fi
+mv -f -- "$staging/compose.monitoring.yaml" "$overlay"
+mv -f -- "$receiver_next" "$receiver"
+printf 'Monitoring is configured. The next monitoring release starts the stack automatically.\n'

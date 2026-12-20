@@ -1,20 +1,37 @@
 from datetime import UTC, datetime
+import sqlite3
 from time import perf_counter
 from typing import Annotated, Callable
 from uuid import uuid4
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 import httpx
+from pydantic import BaseModel, ConfigDict
 
 from .assistant_agent import AssistantAgent
 from .assistant_contract import ActionDecision, AssistantQuestion, AssistantReply, Plan, SessionId
 from .assistant_store import AssistantStore, StateError
 from .catalog import CATALOG, demo_recommendation
 from .models import Catalog, ErrorResponse, Health, Question, Recommendation
+from .monitoring import Monitoring, RETENTION_MINUTES
+from .monitoring_events import ScopeFilter
 from .recommend import UpstreamError, recommend_with_ai
 from .settings import Settings
+
+
+class CanaryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    fault: bool
+
+
+def _request_error(error: Exception) -> str:
+    if isinstance(error, UpstreamError):
+        return error.category
+    if isinstance(error, StateError):
+        return "state_error"
+    return "internal_error"
 
 
 def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
@@ -31,6 +48,7 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
 
     assistant_store = AssistantStore(settings.state_dir)
     assistant = AssistantAgent(settings, assistant_store, ai_transport, log, assistant_tool_hook)
+    monitoring = Monitoring(settings.monitoring_state_dir, settings.monitoring_pricing)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, _error: RequestValidationError):
@@ -39,6 +57,8 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
         elif request.url.path.startswith("/api/v1/assistant"):
             log("assistant.invalid", "status=422")
             return JSONResponse(status_code=422, content={"detail": "Проверьте вопрос, сессию или решение по предложению."})
+        elif request.url.path.startswith("/internal/monitoring/"):
+            return JSONResponse(status_code=422, content={"detail": "Проверьте параметры мониторинга."})
         return JSONResponse(status_code=422, content={"detail": "Введите вопрос длиной от 1 до 400 символов."})
 
     @app.exception_handler(StateError)
@@ -65,12 +85,13 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
     async def recommendation(body: Question):
         started = perf_counter()
         try:
-            if settings.ai_enabled:
-                result = await recommend_with_ai(body.question, settings, ai_transport)
-                reply = Recommendation(answer=result.answer, profession_ids=result.profession_ids, mode="ai")
-            else:
-                answer, ids = demo_recommendation(body.question)
-                reply = Recommendation(answer=answer, profession_ids=ids, mode="demo")
+            async with monitoring.observe("recommendation", log, error_category=_request_error) as event:
+                if settings.ai_enabled:
+                    result = await recommend_with_ai(body.question, settings, ai_transport, event)
+                    reply = Recommendation(answer=result.answer, profession_ids=result.profession_ids, mode="ai")
+                else:
+                    answer, ids = demo_recommendation(body.question)
+                    reply = Recommendation(answer=answer, profession_ids=ids, mode="demo")
         except UpstreamError as error:
             log("recommendations.failed", f"mode=ai reason={error.category} status={error.status_code}")
             raise HTTPException(status_code=error.status_code, detail=error.public_detail) from None
@@ -85,9 +106,12 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
               responses=errors(404, 422, 502, 503, 504))
     async def run_assistant(body: AssistantQuestion):
         started = perf_counter()
-        session_id, focus = assistant_store.session(body.session_id)
         try:
-            reply = await assistant.run(session_id, body.question, focus)
+            async with monitoring.observe("assistant", log, error_category=_request_error) as event:
+                session_id, focus = assistant_store.session(body.session_id)
+                reply = await assistant.run(session_id, body.question, focus, event)
+                if reply.kind == "tool_error":
+                    event.status = reply.kind
         except UpstreamError as error:
             raise HTTPException(status_code=error.status_code, detail=error.public_detail) from None
         log("assistant.completed", f"kind={reply.kind} elapsed_ms={round((perf_counter() - started) * 1000)}")
@@ -107,6 +131,48 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
         text = "План обновлён." if body.decision == "confirm" else "Предложение отменено."
         return AssistantReply(session_id=body.session_id, kind="answer", message=text, profession_ids=[],
                               sources=[], trace=[], proposal=None, plan=assistant_store.plan(body.session_id))
+
+    @app.get("/internal/monitoring/summary", include_in_schema=False)
+    def get_monitoring_summary(minutes: Annotated[int, Query(ge=1, le=RETENTION_MINUTES)] = 60,
+                               scope: ScopeFilter = "production"):
+        try:
+            return JSONResponse(monitoring.summary(minutes, scope), headers={"Cache-Control": "no-store"})
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="Хранилище метрик недоступно.") from None
+
+    @app.get("/metrics", include_in_schema=False)
+    def get_prometheus_metrics():
+        try:
+            return PlainTextResponse(monitoring.metrics(), media_type="text/plain; version=0.0.4")
+        except (OSError, sqlite3.Error):
+            raise HTTPException(status_code=503, detail="Хранилище метрик недоступно.") from None
+
+    @app.post("/internal/monitoring/canary", include_in_schema=False)
+    async def run_monitoring_canary(body: CanaryRequest):
+        fault_triggered = False
+
+        def fault(tool_name: str):
+            nonlocal fault_triggered
+            if body.fault and tool_name == "get_trial":
+                fault_triggered = True
+                raise RuntimeError("synthetic get_trial failure")
+
+        # A probe can only read workshop material. It has no persistent user session.
+        canary_agent = AssistantAgent(settings, assistant_store, ai_transport, log, fault,
+                                      tool_names=frozenset({"find_professions", "get_trial"}))
+        try:
+            async with monitoring.observe("assistant", log, scope="canary", error_category=_request_error) as event:
+                question = "Найди профессию, где проверяют ширину подставки, и открой её экранную пробу."
+                reply = await canary_agent.run(event.request_id, question, [], event)
+                kind = reply.kind
+                if kind == "tool_error":
+                    event.status = kind
+                elif not any(tool.tool == "get_trial" and tool.status == "ok" for tool in reply.trace):
+                    kind = event.status = "probe_incomplete"
+        except UpstreamError as error:
+            raise HTTPException(status_code=error.status_code, detail=error.public_detail) from None
+        return {"request_id": event.request_id, "kind": kind, "trace": reply.trace,
+                "fault_triggered": fault_triggered}
 
     return app
 

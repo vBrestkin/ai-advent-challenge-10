@@ -1,0 +1,122 @@
+services:
+  api:
+    environment:
+      MONITORING_STATE_DIR: /data/logs/monitoring
+      POLZA_PRICE_INPUT_RUB_PER_MILLION: ${POLZA_PRICE_INPUT_RUB_PER_MILLION:-}
+      POLZA_PRICE_OUTPUT_RUB_PER_MILLION: ${POLZA_PRICE_OUTPUT_RUB_PER_MILLION:-}
+
+  observer:
+    image: career-api:${APP_VERSION:-local}
+    pull_policy: never
+    command: ["python", "-m", "career_observer", "run"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      PYTHONPATH: /opt/observer
+      PYTHONDONTWRITEBYTECODE: '1'
+      MONITORING_API_URL: http://api:8000
+      OBSERVER_STATE_DIR: /data/observer
+      OBSERVER_MODEL: ${OBSERVER_MODEL:-}
+      POLZA_API_KEY: ${POLZA_API_KEY:-}
+      POLZA_MODEL: ${POLZA_MODEL:-mistralai/mistral-small-2603}
+      OBSERVER_REPORT_HOUR: ${OBSERVER_REPORT_HOUR:-9}
+      OBSERVER_REPORT_MINUTE: ${OBSERVER_REPORT_MINUTE:-0}
+      OBSERVER_TIMEZONE: ${OBSERVER_TIMEZONE:-Europe/Moscow}
+      OBSERVER_POLL_SECONDS: ${OBSERVER_POLL_SECONDS:-60}
+      OBSERVER_BUDGET_RUB: ${OBSERVER_BUDGET_RUB:-10}
+      OBSERVER_ERROR_RATE: ${OBSERVER_ERROR_RATE:-0.3}
+      OBSERVER_ERROR_MIN_REQUESTS: ${OBSERVER_ERROR_MIN_REQUESTS:-3}
+      OBSERVER_ERROR_WINDOW_MINUTES: ${OBSERVER_ERROR_WINDOW_MINUTES:-5}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_MODE: ${SMTP_MODE:-starttls}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_TO: ${SMTP_TO:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - observer_data:/data/observer
+    healthcheck:
+      test: [CMD, python, -c, 'from career_observer.config import Settings; Settings.from_env()']
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    mem_limit: 96m
+    cpus: '0.30'
+    logging: &monitoring_logs
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    pull_policy: never
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus]
+    environment:
+      GOMAXPROCS: '1'
+      GOMEMLIMIT: 168MiB
+    ports:
+      - '127.0.0.1:9090:9090'
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - ./ops/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9090/-/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 8
+    mem_limit: 256m
+    cpus: '0.50'
+    logging: *monitoring_logs
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.4.17
+    pull_policy: never
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana-career/dashboards/career-workshop.json
+    ports:
+      - '127.0.0.1:3000:3000'
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    secrets:
+      - grafana_admin_password
+    volumes:
+      - ./ops/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/monitoring/grafana/dashboards:/etc/grafana-career/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 5s
+      timeout: 3s
+      retries: 8
+    mem_limit: 384m
+    cpus: '0.50'
+    logging: *monitoring_logs
+    restart: unless-stopped
+
+secrets:
+  grafana_admin_password:
+    file: ${MONITORING_GRAFANA_PASSWORD_FILE:-./.lab/grafana-admin-password}
+
+volumes:
+  observer_data:
+  prometheus_data:
+  grafana_data:

@@ -11,6 +11,7 @@ from .assistant_contract import AssistantReply
 from .assistant_knowledge import search_facts
 from .assistant_store import AssistantStore, PROFESSIONS
 from .assistant_tools import TOOLS, ToolRun
+from .monitoring_events import Observation, ToolMeasurement, elapsed_ms
 from .recommend import UpstreamError
 from .settings import Settings
 
@@ -42,14 +43,19 @@ def _protocol_error():
 
 class AssistantAgent:
     def __init__(self, settings: Settings, store: AssistantStore, transport: httpx.AsyncBaseTransport | None,
-                 log: Callable[[str, str], None], tool_hook: Callable[[str], None] | None = None):
+                 log: Callable[[str, str], None], tool_hook: Callable[[str], None] | None = None,
+                 *, tool_names: frozenset[str] | None = None):
         self.settings = settings
         self.store = store
         self.transport = transport
         self.log = log
         self.tool_hook = tool_hook
+        self.tools = TOOLS if tool_names is None else [
+            tool for tool in TOOLS if tool["function"]["name"] in tool_names
+        ]
+        self.tool_names = frozenset(tool["function"]["name"] for tool in self.tools)
 
-    async def run(self, session_id: str, question: str, focus: list[str]) -> AssistantReply:
+    async def run(self, session_id: str, question: str, focus: list[str], observation: Observation) -> AssistantReply:
         run = ToolRun(self.store, session_id, focus, self.tool_hook)
         if not self.settings.ai_enabled:
             run.failure = "ИИ-помощник сейчас не подключён. Попробуйте позже."
@@ -67,7 +73,7 @@ class AssistantAgent:
             async with httpx.AsyncClient(transport=self.transport, timeout=self.settings.timeout_seconds,
                                          trust_env=False) as client:
                 async with asyncio.timeout(RUN_TIMEOUT_SECONDS):
-                    message = await self._loop(client, messages, run)
+                    message = await self._loop(client, messages, run, observation)
         except (TimeoutError, httpx.TimeoutException) as exc:
             self.log("assistant.model_failed", "reason=timeout")
             if not run.failure:
@@ -85,10 +91,11 @@ class AssistantAgent:
             message = None
         return self._reply(run, message)
 
-    async def _loop(self, client: httpx.AsyncClient, messages: list[dict], run: ToolRun) -> str | None:
+    async def _loop(self, client: httpx.AsyncClient, messages: list[dict], run: ToolRun,
+                    observation: Observation) -> str | None:
         seen = set()
         for turn in range(1, MAX_ROUNDS + 1):
-            message, calls = await self._complete(client, messages, turn)
+            message, calls = await self._complete(client, messages, turn, observation)
             if run.failure:
                 return None
             if not calls:
@@ -103,15 +110,27 @@ class AssistantAgent:
                     raise _protocol_error()
                 seen.add(call_id)
                 function = call["function"]
-                result = (run.invoke(function["name"], function["arguments"]) if not run.failure
+                result = (self._invoke(run, function, observation) if not run.failure
                           else {"ok": False, "error": run.failure})
                 messages.append({"role": "tool", "tool_call_id": call_id,
                                  "content": json.dumps(result, ensure_ascii=False)})
         return None
 
-    async def _complete(self, client: httpx.AsyncClient, messages: list[dict], turn: int):
+    def _invoke(self, run: ToolRun, function: dict, observation: Observation) -> dict:
+        name = function["name"] if function["name"] in self.tool_names else "unknown"
+        started = perf_counter()
+        status = "error"
+        try:
+            result = run.invoke(name, function["arguments"])
+            status = run.trace[-1].status
+            return result
+        finally:
+            observation.tools.append(ToolMeasurement(name, status, elapsed_ms(started)))
+
+    async def _complete(self, client: httpx.AsyncClient, messages: list[dict], turn: int,
+                        observation: Observation):
         settings = self.settings
-        payload = {"model": settings.assistant_model, "messages": messages, "tools": TOOLS, "tool_choice": "auto",
+        payload = {"model": settings.assistant_model, "messages": messages, "tools": self.tools, "tool_choice": "auto",
                    "max_tokens": 500, "temperature": 0, "stream": False}
         headers = {} if settings.local_ai else {"Authorization": f"Bearer {settings.api_key}"}
         if settings.local_ai:
@@ -119,11 +138,23 @@ class AssistantAgent:
         elif settings.assistant_model.startswith("deepseek/"):
             payload["thinking"] = {"type": "disabled"}
 
-        started = perf_counter()
-        response = await client.post(settings.base_url + "/chat/completions", json=payload, headers=headers)
-        response.raise_for_status()
+        with observation.model_attempt(settings.assistant_model, turn, local=settings.local_ai) as attempt:
+            response = await client.post(settings.base_url + "/chat/completions", json=payload, headers=headers)
+            response.raise_for_status()
+            try:
+                body = response.json()
+            except ValueError:
+                raise _protocol_error() from None
+            usage = body.get("usage") if isinstance(body, dict) else None
+            attempt.capture_usage(usage)
+            message, calls = self._decode(body)
+        metrics = self._usage_metrics(usage)
+        self.log("assistant.model_completed", f"turn={turn} elapsed_ms={attempt.duration_ms} {metrics}")
+        return message, calls
+
+    @staticmethod
+    def _decode(body):
         try:
-            body = response.json()
             choice = body["choices"][0]
             raw = choice["message"]
             finished = choice["finish_reason"]
@@ -148,9 +179,6 @@ class AssistantAgent:
         except (IndexError, KeyError, TypeError, ValueError):
             raise _protocol_error() from None
 
-        usage = body.get("usage")
-        metrics = self._usage_metrics(usage)
-        self.log("assistant.model_completed", f"turn={turn} elapsed_ms={round((perf_counter() - started) * 1000)} {metrics}")
         message = {"role": "assistant", "content": content}
         if calls:
             message["tool_calls"] = calls

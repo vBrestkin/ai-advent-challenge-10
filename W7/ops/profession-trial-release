@@ -5,6 +5,7 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
 
 release_root=/opt/profession-trial
 compose_file=$release_root/compose.yaml
+monitoring_file=$release_root/compose.monitoring.yaml
 env_file=$release_root/.env
 marker=$release_root/current-release
 sha_pattern='[0-9a-f]{40}'
@@ -21,9 +22,27 @@ docker_for() {
     /usr/bin/env -i PATH="$PATH" HOME=/root LC_ALL=C APP_VERSION="$version" /usr/bin/docker "$@"
 }
 
+monitoring_mode() {
+    local label
+    label=$(docker_for "$1" image inspect --format '{{ if .Config.Labels }}{{ index .Config.Labels "io.github.brestkin.career.monitoring" }}{{ end }}' "career-api:$1") || return 1
+    if [[ $label == 1 ]]; then
+        [[ -f $monitoring_file ]] || fail 'Install compose.monitoring.yaml with the monitoring provisioning script first.'
+        printf '1\n'
+    else
+        printf '0\n'
+    fi
+}
+
 compose_up() {
-    docker_for "$1" compose --project-directory "$release_root" --env-file "$env_file" --file "$compose_file" \
-        up --detach --no-build --pull never --wait --wait-timeout 60
+    local version=$1 monitoring=$2
+    local compose_args=(compose --project-directory "$release_root" --env-file "$env_file" --file "$compose_file")
+    if [[ $monitoring == 1 ]]; then
+        compose_args+=(--file "$monitoring_file")
+    elif [[ -f $monitoring_file ]]; then
+        docker_for "$version" "${compose_args[@]}" --file "$monitoring_file" stop observer prometheus grafana \
+            || printf 'Could not stop monitoring services for legacy release %s.\n' "$version" >&2
+    fi
+    docker_for "$version" "${compose_args[@]}" up --detach --no-build --pull never --wait --wait-timeout 60
 }
 
 (( $# == 0 )) || fail 'Pass a release command through SSH, without arguments to this helper.'
@@ -50,19 +69,20 @@ fi
 
 docker_for "$sha" load
 docker_for "$sha" image inspect "career-api:$sha" "career-web:$sha" >/dev/null
+monitoring=$(monitoring_mode "$sha")
 
 pending=$(mktemp "$release_root/.release.XXXXXX")
 trap 'rm -f -- "$pending"' EXIT
 printf '%s\n' "$sha" >"$pending"
 
-if compose_up "$sha" && mv -f -- "$pending" "$marker"; then
+if compose_up "$sha" "$monitoring" && mv -f -- "$pending" "$marker"; then
     printf 'Released %s\n' "$sha"
     exit 0
 fi
 
 printf 'Release %s failed.\n' "$sha" >&2
 if [[ -n $previous && $previous != "$sha" ]]; then
-    if compose_up "$previous" </dev/null; then
+    if previous_monitoring=$(monitoring_mode "$previous") && compose_up "$previous" "$previous_monitoring" </dev/null; then
         printf 'Restored %s\n' "$previous" >&2
     else
         printf 'Could not restore %s.\n' "$previous" >&2

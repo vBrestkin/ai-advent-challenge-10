@@ -4,6 +4,9 @@
 !apps/api/pyproject.toml
 !apps/api/src/
 !apps/api/src/**
+!apps/observer/
+!apps/observer/src/
+!apps/observer/src/**
 !apps/web/
 !apps/web/package.json
 !apps/web/package-lock.json

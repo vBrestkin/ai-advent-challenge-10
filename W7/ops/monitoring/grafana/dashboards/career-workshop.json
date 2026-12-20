@@ -1,0 +1,335 @@
+{
+  "uid": "career-workshop",
+  "title": "Попробуй профессию · мониторинг",
+  "description": "Запросы, расходы и вызовы инструментов по выбранному контуру.",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "tags": [
+    "career-workshop"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "scope",
+        "label": "Контур",
+        "type": "custom",
+        "query": "Рабочий : production,Тестовый : canary",
+        "current": {
+          "selected": true,
+          "text": "Рабочий",
+          "value": "production"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Рабочий",
+            "value": "production"
+          },
+          {
+            "selected": false,
+            "text": "Тестовый",
+            "value": "canary"
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Запросы за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum by (kind) (increase(career_requests_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "{{kind}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Доля ошибок за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "(sum(increase(career_requests_total{scope=\"$scope\",status!=\"ok\"}[5m])) or vector(0)) / clamp_min(sum(increase(career_requests_total{scope=\"$scope\"}[5m])), 1)",
+          "legendFormat": "Доля ошибок",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Задержка p95 за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(career_request_duration_seconds_bucket{scope=\"$scope\"}[5m])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Вызовы модели и повторы за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum by (status) (increase(career_model_attempts_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum(increase(career_model_retries_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "Повторы",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Токены за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum by (direction) (increase(career_model_tokens_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "{{direction}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Учтённая стоимость за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ₽",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum(increase(career_model_cost_rub_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "Списания и оценка",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum(increase(career_model_billed_cost_rub_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "По данным провайдера",
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum(increase(career_model_estimated_cost_rub_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "Оценка по тарифу",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Инструменты за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum by (tool, status) (increase(career_tool_calls_total{scope=\"$scope\"}[5m]))",
+          "legendFormat": "{{tool}} · {{status}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Инструменты с ошибкой за 5 минут",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "career-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "career-prometheus"
+          },
+          "expr": "sum by (tool) (increase(career_tool_calls_total{scope=\"$scope\",status=\"error\"}[5m]))",
+          "legendFormat": "{{tool}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

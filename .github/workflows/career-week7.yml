@@ -28,13 +28,18 @@ jobs:
           cache-dependency-path: W7/apps/api/pyproject.toml
       - run: python -m pip install './W7/apps/api[test]' 'PyYAML>=6,<7'
       - run: python -m pytest -q W7/apps/api/tests W7/tests
+      - name: Observer and email tests
+        env:
+          PYTHONPATH: W7/apps/observer/src
+        run: python -m pytest -q W7/apps/observer/tests
       - name: Verify OpenAPI and deployment config
         shell: bash
         run: |
           python -m career_api.export_contract "$RUNNER_TEMP/career-openapi.json"
           diff -u W7/packages/contracts/openapi.json "$RUNNER_TEMP/career-openapi.json"
           bash -n W7/ops/profession-trial-release
-          APP_VERSION="$GITHUB_SHA" docker compose -f W7/ops/compose.vps.yaml config --quiet
+          bash -n W7/ops/install-monitoring
+          APP_VERSION="$GITHUB_SHA" docker compose -f W7/ops/compose.vps.yaml -f W7/ops/compose.monitoring.yaml config --quiet
 
   web:
     name: Web build and browser tests
@@ -164,3 +169,17 @@ jobs:
           done
           printf 'Public /healthz did not confirm %s\n' "$GITHUB_SHA" >&2
           exit 1
+      - name: Verify public requests cannot access monitoring
+        shell: bash
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          set -euo pipefail
+          for endpoint in /metrics /internal/monitoring/summary; do
+            status=$(curl --silent --show-error --proto '=https' --connect-timeout 5 --max-time 8 \
+              --output /dev/null --write-out '%{http_code}' -- "${APP_URL%/}$endpoint")
+            if [[ "$status" != 404 ]]; then
+              printf 'Monitoring path %s returned HTTP %s\n' "$endpoint" "$status" >&2
+              exit 1
+            fi
+          done

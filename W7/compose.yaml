@@ -1,6 +1,7 @@
 name: profession-trial
 services:
   api:
+    image: career-api:${APP_VERSION:-local}
     build:
       context: .
       dockerfile: ops/api.Dockerfile
