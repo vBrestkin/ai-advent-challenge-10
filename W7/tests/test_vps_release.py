@@ -43,6 +43,8 @@ if args == ["load"] and options.get("load_fails"):
     sys.exit(1)
 if args[:2] == ["image", "inspect"] and options.get("inspect_fails"):
     sys.exit(1)
+if args[:3] == ["image", "inspect", "--format"]:
+    print("1" if version in options.get("monitoring_versions", []) else "")
 if args[0] == "compose" and "up" in args and version in options.get("up_fails", []):
     sys.exit(1)
 ''', encoding="utf-8")
@@ -107,9 +109,10 @@ def test_a_healthy_new_release_replaces_the_previous_success_marker(vps):
     result = run(f"deploy {NEW}")
     assert result.returncode == 0, result.stderr
     assert marker.read_text() == NEW + "\n"
-    load, inspect, up = calls()
+    load, inspect, capability, up = calls()
     assert load["args"] == ["load"] and load["stdin"] == ARCHIVE.hex()
     assert inspect["args"] == ["image", "inspect", f"career-api:{NEW}", f"career-web:{NEW}"]
+    assert capability["args"][:3] == ["image", "inspect", "--format"]
     assert up["args"] == ["compose", "--project-directory", str(marker.parent),
                           "--env-file", str(marker.parent / ".env"), "--file", str(marker.parent / "compose.yaml"),
                           "up", "--detach", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "60"]
@@ -145,3 +148,41 @@ def test_failed_first_release_is_never_marked_successful(vps):
     assert result.returncode != 0
     assert [call["version"] for call in calls() if call["args"][0] == "compose"] == [NEW]
     assert not marker.exists()
+
+
+def test_a_monitoring_release_requires_the_preinstalled_overlay(vps):
+    run, calls, marker = vps
+    marker.write_text(OLD + "\n")
+    result = run(f"deploy {NEW}", settings={"monitoring_versions": [NEW]})
+    assert result.returncode != 0
+    assert b"compose.monitoring.yaml" in result.stderr
+    assert marker.read_text() == OLD + "\n"
+    assert not any(call["args"][0] == "compose" for call in calls())
+
+
+def test_a_healthy_monitoring_release_starts_the_full_stack(vps):
+    run, calls, marker = vps
+    overlay = marker.parent / "compose.monitoring.yaml"
+    overlay.write_text("services: {}\n", encoding="utf-8")
+    marker.write_text(OLD + "\n")
+    result = run(f"deploy {NEW}", settings={"monitoring_versions": [NEW]})
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text() == NEW + "\n"
+    steps = [call["args"] for call in calls() if call["args"][0] == "compose"]
+    assert len(steps) == 1
+    assert str(overlay) in steps[0] and "up" in steps[0]
+
+
+def test_rollback_to_a_legacy_release_stops_only_monitoring_services(vps):
+    run, calls, marker = vps
+    overlay = marker.parent / "compose.monitoring.yaml"
+    overlay.write_text("services: {}\n", encoding="utf-8")
+    marker.write_text(OLD + "\n")
+    result = run(f"deploy {NEW}", settings={"monitoring_versions": [NEW], "up_fails": [NEW]})
+    assert result.returncode != 0
+    assert marker.read_text() == OLD + "\n"
+    steps = [call for call in calls() if call["args"][0] == "compose"]
+    assert [call["version"] for call in steps] == [NEW, OLD, OLD]
+    assert str(overlay) in steps[0]["args"] and "up" in steps[0]["args"]
+    assert steps[1]["args"][-4:] == ["stop", "observer", "prometheus", "grafana"]
+    assert str(overlay) not in steps[2]["args"] and "up" in steps[2]["args"]

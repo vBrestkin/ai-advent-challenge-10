@@ -1,5 +1,7 @@
 {$CAREER_SITE_ADDRESS} {
 	route {
+		@monitoring path /metrics /metrics/* /internal /internal/*
+		respond @monitoring "Not found" 404
 		@backend path /api/* /healthz
 		handle @backend {
 			reverse_proxy api:8000

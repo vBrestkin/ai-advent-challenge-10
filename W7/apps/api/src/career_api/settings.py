@@ -3,10 +3,23 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .monitoring_events import Pricing, parse_money
+
 
 POLZA_BASE_URL = "https://polza.ai/api/v1"
 DEFAULT_POLZA_MODEL = "mistralai/mistral-small-2603"
 DEFAULT_LOCAL_MODEL = "qwen3.5:4b-q4_K_M"
+
+
+def _pricing(model: str) -> Pricing | None:
+    input_value = os.environ.get("POLZA_PRICE_INPUT_RUB_PER_MILLION", "").strip()
+    output_value = os.environ.get("POLZA_PRICE_OUTPUT_RUB_PER_MILLION", "").strip()
+    if not input_value and not output_value:
+        return None
+    input_rate, output_rate = parse_money(input_value), parse_money(output_value)
+    if input_rate is None or output_rate is None:
+        raise ValueError("Для оценки стоимости нужны два неотрицательных тарифа Polza за миллион токенов.")
+    return Pricing(model, input_rate, output_rate)
 
 
 @dataclass(frozen=True)
@@ -19,6 +32,8 @@ class Settings:
     log_dir: Path
     state_dir: Path
     assistant_model: str
+    monitoring_state_dir: Path
+    monitoring_pricing: Pricing | None
 
     @property
     def local_ai(self):
@@ -45,7 +60,8 @@ class Settings:
         model = os.environ.get("POLZA_MODEL", "").strip() or default_model
         explicit_log_dir = os.environ.get("APP_LOG_DIR")
         log_dir = Path(explicit_log_dir or ".lab/logs")
-        state_dir = log_dir / "assistant-state" if explicit_log_dir else Path(".lab/state")
+        default_state_dir = log_dir / "assistant-state" if explicit_log_dir else Path(".lab/state")
+        state_dir = Path(os.environ.get("APP_STATE_DIR") or default_state_dir)
         return cls(
             base_url=base_url,
             model=model,
@@ -53,6 +69,8 @@ class Settings:
             timeout_seconds=timeout,
             version=os.environ.get("APP_VERSION", "").strip() or "dev",
             log_dir=log_dir,
-            state_dir=Path(os.environ.get("APP_STATE_DIR") or state_dir),
+            state_dir=state_dir,
             assistant_model=os.environ.get("ASSISTANT_MODEL", "").strip() or model,
+            monitoring_state_dir=Path(os.environ.get("MONITORING_STATE_DIR") or state_dir),
+            monitoring_pricing=_pricing(model),
         )
