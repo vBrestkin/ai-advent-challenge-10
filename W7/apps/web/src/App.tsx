@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCatalog, type Catalog, type Profession } from "./api";
 import CareerAssistant from "./CareerAssistant";
+import WorkdayDialogue from "./WorkdayDialogue";
 
 const professionMarks: Record<string, string> = {
   quality: "◎",
@@ -10,7 +11,11 @@ const professionMarks: Record<string, string> = {
   accounting: "≋",
 };
 
-function ProfessionCard({ profession }: { profession: Profession }) {
+function ProfessionCard({ profession, onWorkday, activeWorkday }: {
+  profession: Profession;
+  onWorkday: (profession: Profession) => void;
+  activeWorkday: boolean;
+}) {
   const [showTrial, setShowTrial] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const trialId = `trial-${profession.id}`;
@@ -35,6 +40,15 @@ function ProfessionCard({ profession }: { profession: Profession }) {
         onClick={() => setShowTrial(!showTrial)}
       >
         {showTrial ? "Свернуть пробу" : "Открыть пробу"} <span aria-hidden="true">{showTrial ? "−" : "↗"}</span>
+      </button>
+      <button
+        className="workday-explore"
+        type="button"
+        aria-expanded={activeWorkday}
+        aria-controls={activeWorkday ? "workday" : undefined}
+        onClick={() => onWorkday(profession)}
+      >
+        Узнать, как проходит день <span aria-hidden="true">↗</span>
       </button>
       {showTrial && (
         <fieldset id={trialId} className="trial">
@@ -66,6 +80,21 @@ export default function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState("");
   const [reload, setReload] = useState(0);
+  const [workdayProfession, setWorkdayProfession] = useState<Profession | null>(null);
+
+  function openWorkday(profession: Profession) {
+    if (workdayProfession?.id === profession.id) {
+      document.getElementById("workday-title")?.focus();
+      return;
+    }
+    setWorkdayProfession(profession);
+  }
+
+  function closeWorkday() {
+    const card = document.getElementById(`profession-${workdayProfession?.id}`);
+    setWorkdayProfession(null);
+    card?.querySelector<HTMLButtonElement>(".workday-explore")?.focus();
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -132,10 +161,21 @@ export default function App() {
             </div>
           ) : catalog ? (
             <div className="career-grid">
-              {catalog.professions.map((profession) => <ProfessionCard key={profession.id} profession={profession} />)}
+              {catalog.professions.map((profession) => (
+                <ProfessionCard
+                  key={profession.id}
+                  profession={profession}
+                  activeWorkday={workdayProfession?.id === profession.id}
+                  onWorkday={openWorkday}
+                />
+              ))}
             </div>
           ) : <p role="status" className="feedback-panel">Загружаем профессии…</p>}
         </section>
+
+        {workdayProfession && (
+          <WorkdayDialogue key={workdayProfession.id} profession={workdayProfession} onClose={closeWorkday} />
+        )}
 
         <CareerAssistant professions={catalog?.professions ?? []} />
       </main>
