@@ -210,6 +210,27 @@ class AssistantAgent:
         finally:
             observation.tools.append(ToolMeasurement(name, status, elapsed_ms(started)))
 
+    async def generate_text(
+        self, messages: list[dict[str, str]], observation: Observation, *, max_tokens: int, json_output: bool,
+    ) -> str:
+        """Use the same paid-attempt accounting and retry policy for a tool-free feature."""
+        payload = {"model": self.settings.assistant_model, "messages": messages,
+                   "max_tokens": max_tokens, "temperature": 0, "stream": False}
+        if json_output:
+            payload["response_format"] = {"type": "json_object"}
+        try:
+            async with httpx.AsyncClient(transport=self.transport, timeout=self.settings.timeout_seconds,
+                                         trust_env=False) as client:
+                async with asyncio.timeout(RUN_TIMEOUT_SECONDS):
+                    message, calls = await self._send(client, payload, 1, observation)
+        except (TimeoutError, httpx.TimeoutException) as error:
+            raise UpstreamError("timeout", 504, "Модель не успела ответить.") from error
+        except (httpx.RequestError, httpx.HTTPStatusError) as error:
+            raise UpstreamError("unavailable", 502, "Модель сейчас недоступна.") from error
+        if calls:
+            raise _protocol_error()
+        return message["content"].strip()
+
     async def _complete(self, client: httpx.AsyncClient, messages: list[dict], turn: int,
                         observation: Observation):
         settings = self.settings

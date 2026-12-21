@@ -328,6 +328,64 @@
           }
         }
       }
+    },
+    "/api/v1/workday": {
+      "post": {
+        "summary": "Workday",
+        "operationId": "describeWorkday",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkdayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkdayReply"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -784,6 +842,151 @@
           "explanation"
         ],
         "title": "Trial"
+      },
+      "WorkdayPeriod": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "detail"
+        ],
+        "title": "WorkdayPeriod"
+      },
+      "WorkdayReply": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "profession_id": {
+            "type": "string",
+            "enum": [
+              "quality",
+              "cnc",
+              "welder",
+              "warehouse",
+              "accounting"
+            ],
+            "title": "Profession Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "guide"
+            ],
+            "title": "Mode"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/WorkdayPeriod"
+            },
+            "type": "array",
+            "title": "Periods"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "profession_id",
+          "mode",
+          "periods",
+          "message"
+        ],
+        "title": "WorkdayReply"
+      },
+      "WorkdayRequest": {
+        "properties": {
+          "profession_id": {
+            "type": "string",
+            "enum": [
+              "quality",
+              "cnc",
+              "welder",
+              "warehouse",
+              "accounting"
+            ],
+            "title": "Profession Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/WorkdayTurn"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profession_id"
+        ],
+        "title": "WorkdayRequest"
+      },
+      "WorkdayTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "WorkdayTurn"
       }
     }
   }

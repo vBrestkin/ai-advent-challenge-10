@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { ApiError, askAssistant, decideAssistantAction, getAssistantPlan } from "./api";
 import type { AssistantReply, PlanItem, Profession, Proposal } from "./api";
 
-const sessionKey = "career.assistant.session";
+import { readAssistantSession, storeAssistantSession } from "./assistantSession";
 const example = "Мне нравится работать руками.";
 const toolStatus = { ok: "Готово", error: "Ошибка", pending: "Ждёт подтверждения" };
 const planStatus = { want_to_try: "Хочу попробовать", done: "Пройдено" };
@@ -10,23 +10,6 @@ const planStatus = { want_to_try: "Хочу попробовать", done: "Пр
 interface Turn {
   question: string | null;
   reply: AssistantReply;
-}
-
-function readSession() {
-  try {
-    return localStorage.getItem(sessionKey);
-  } catch {
-    return null;
-  }
-}
-
-function storeSession(sessionId: string | null) {
-  try {
-    if (sessionId) localStorage.setItem(sessionKey, sessionId);
-    else localStorage.removeItem(sessionKey);
-  } catch {
-    // Continue in the current tab when the browser blocks local storage.
-  }
 }
 
 function isExpired(error: unknown) {
@@ -75,7 +58,7 @@ function TurnReply({ turn, professions }: { turn: Turn; professions: Profession[
 }
 
 export default function CareerAssistant({ professions }: { professions: Profession[] }) {
-  const [initialSession] = useState(readSession);
+  const [initialSession] = useState(readAssistantSession);
   const [sessionId, setSessionId] = useState(initialSession);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -97,7 +80,7 @@ export default function CareerAssistant({ professions }: { professions: Professi
       if (controller.signal.aborted) return;
       if (isExpired(error)) {
         setSessionId(null);
-        storeSession(null);
+        storeAssistantSession(null);
       } else {
         setRestoreError(true);
       }
@@ -109,7 +92,7 @@ export default function CareerAssistant({ professions }: { professions: Professi
 
   function applyReply(reply: AssistantReply, submitted: string | null) {
     setSessionId(reply.session_id);
-    storeSession(reply.session_id);
+    storeAssistantSession(reply.session_id);
     setTurns((previous) => [...previous, { question: submitted, reply }]);
     setProposal(reply.proposal);
     setPlan(reply.plan);
@@ -125,12 +108,13 @@ export default function CareerAssistant({ professions }: { professions: Professi
     setActionError("");
     try {
       let reply;
+      const requestSession = readAssistantSession() ?? sessionId;
       try {
-        reply = await askAssistant(submitted, sessionId);
+        reply = await askAssistant(submitted, requestSession);
       } catch (error) {
-        if (!sessionId || !isExpired(error)) throw error;
+        if (!requestSession || !isExpired(error)) throw error;
         setSessionId(null);
-        storeSession(null);
+        storeAssistantSession(null);
         setTurns([]);
         setProposal(null);
         setPlan([]);

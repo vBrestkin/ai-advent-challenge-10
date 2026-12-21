@@ -43,6 +43,19 @@ export interface AssistantReply {
   plan: PlanItem[];
 }
 
+export interface WorkdayMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface WorkdayReply {
+  session_id: string;
+  profession_id: string;
+  mode: "ai" | "guide";
+  periods: { title: string; detail: string }[];
+  message: string;
+}
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -111,5 +124,16 @@ export function getAssistantPlan(sessionId: string, signal: AbortSignal) {
   return request<{ plan: PlanItem[] }>("assistant/plan", {
     headers: { "X-Career-Session": sessionId },
     signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]),
+  });
+}
+
+export function askWorkday(
+  professionId: string, sessionId: string | null, question: string | null, history: WorkdayMessage[], signal: AbortSignal,
+) {
+  return request<WorkdayReply>("workday", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profession_id: professionId, session_id: sessionId, question, history }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
   });
 }

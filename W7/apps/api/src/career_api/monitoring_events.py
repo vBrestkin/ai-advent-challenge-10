@@ -14,7 +14,7 @@ import httpx
 
 Scope = Literal["production", "canary"]
 ScopeFilter = Literal["production", "canary", "all"]
-RequestKind = Literal["assistant", "recommendation", "observer"]
+RequestKind = Literal["assistant", "recommendation", "observer", "workday"]
 MICROS = 1_000_000
 
 

@@ -299,6 +299,133 @@ nav a:hover, .hero-link:hover { color: var(--orange-strong); }
 .site-footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 2px; padding-block: 19px 27px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.35; }
 .site-footer a { text-underline-offset: 3px; }
 
+.workday-explore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 1px solid #e2d7ef;
+  border-radius: 9px;
+  color: #493370;
+  background: #f6f0ff;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 760;
+}
+.workday-explore:hover, .workday-explore[aria-expanded="true"] { background: var(--lavender); border-color: #bfaada; }
+.workday {
+  margin-top: 32px;
+  padding: clamp(18px, 4vw, 44px);
+  border: 1px solid #e2d7ef;
+  border-radius: 23px;
+  background: #f5effb;
+}
+.workday-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.workday h2 { font-size: clamp(29px, 4.1vw, 53px); letter-spacing: -0.045em; line-height: 1.04; }
+.workday h2 span { display: block; margin-top: 9px; color: #5e3e8e; font-size: 0.67em; letter-spacing: -0.033em; }
+.workday-heading p { margin-top: 15px; color: var(--muted); line-height: 1.5; }
+.workday-close {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #d9cbe6;
+  border-radius: 9px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 720;
+}
+.workday-close:hover { background: var(--white); }
+.workday-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.workday-timeline li {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #e4dbed;
+  border-top: 3px solid #b6a0d8;
+  border-radius: 10px;
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+.workday-timeline li:nth-child(2) { border-top-color: #ff986e; }
+.workday-timeline li:nth-child(3) { border-top-color: #81a995; }
+.workday-timeline h3 { font-size: 17px; letter-spacing: -0.015em; line-height: 1.3; }
+.workday-timeline p, .workday-summary { margin-top: 7px; color: var(--muted); line-height: 1.5; }
+.workday-summary { margin-top: 14px; white-space: pre-wrap; }
+.workday-guide { margin-top: 14px; color: #65478a; font-size: 13px; font-weight: 720; }
+.workday-answer .workday-guide { margin: 0 0 6px; }
+.workday-guide-periods { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid #e4dbed; }
+.workday-guide-periods div + div { margin-top: 6px; }
+.workday-guide-periods dt { font-weight: 730; }
+.workday-guide-periods dd { margin: 0; color: var(--muted); }
+.workday-dialogue { margin: 20px 0 0; padding: 0; list-style: none; }
+.workday-dialogue li + li { margin-top: 14px; }
+.workday-question, .workday-answer {
+  width: fit-content;
+  max-width: min(100%, 72ch);
+  padding: 11px 15px;
+  border-radius: 10px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.workday-question { margin: 0 0 6px auto; background: #e6dcf5; }
+.workday-answer { border: 1px solid #e4dbed; background: var(--white); }
+.workday-form {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #e4dbed;
+  border-radius: 12px;
+  background: var(--white);
+}
+.workday-form label { font-size: 15px; font-weight: 760; }
+.workday-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid #d9cbe6;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fbf9fe;
+  line-height: 1.4;
+  resize: vertical;
+}
+.workday-prompts { display: flex; flex-wrap: wrap; gap: 6px; }
+.workday-prompts button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #e2d7ef;
+  border-radius: 8px;
+  color: #493370;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+}
+.workday-prompts button:hover:not(:disabled) { background: var(--lavender); }
+.workday-prompts button:disabled { color: var(--muted); }
+.workday-feedback { margin-top: 14px; padding: 12px 14px; border-radius: 10px; line-height: 1.48; }
+.workday-feedback:not(.feedback-error) { background: rgba(255, 255, 255, 0.75); }
+.workday-feedback button { margin-top: 9px; }
+
 @media (max-width: 900px) {
   .shell { width: calc(100% - 64px); }
   .hero { gap: 30px; }
@@ -325,6 +452,7 @@ nav a:hover, .hero-link:hover { color: var(--orange-strong); }
   .catalog { padding-top: 27px; }
   .catalog-heading { grid-template-columns: 1fr; gap: 13px; margin-bottom: 17px; }
   .catalog-break, .assistant-break { display: none; }
+  .workday-timeline { grid-template-columns: 1fr; }
   .order { padding: 14px 15px; }
   .career-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
   .profession-card:last-child:nth-child(odd) { grid-column: auto; }

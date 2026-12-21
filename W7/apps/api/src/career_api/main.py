@@ -22,6 +22,7 @@ from .monitoring_events import ScopeFilter
 from .recommend import UpstreamError, recommend_with_ai
 from .runtime_limits import RuntimeConfig, RuntimeLimits, RuntimeRejected
 from .settings import Settings
+from .workday import create_workday_router
 
 
 class CanaryRequest(BaseModel):
@@ -77,6 +78,9 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
         elif request.url.path.startswith("/api/v1/assistant"):
             log("assistant.invalid", "status=422")
             return JSONResponse(status_code=422, content={"detail": "Проверьте вопрос, сессию или решение по предложению."})
+        elif request.url.path == "/api/v1/workday":
+            log("workday.invalid", "status=422")
+            return JSONResponse(status_code=422, content={"detail": "Проверьте профессию, вопрос и реплики диалога."})
         elif request.url.path.startswith("/internal/monitoring/"):
             return JSONResponse(status_code=422, content={"detail": "Проверьте параметры мониторинга."})
         return JSONResponse(status_code=422, content={"detail": "Введите вопрос длиной от 1 до 400 символов."})
@@ -204,6 +208,11 @@ def create_app(*, ai_transport: httpx.AsyncBaseTransport | None = None,
             raise HTTPException(status_code=error.status_code, detail=error.public_detail) from None
         return {"request_id": event.request_id, "kind": kind, "trace": reply.trace,
                 "fault_triggered": fault_triggered}
+
+    app.include_router(create_workday_router(
+        store=assistant_store, settings=settings, monitoring=monitoring, runtime=runtime,
+        log=log, generate=assistant.generate_text,
+    ))
 
     if runtime and os.environ.get("AI_DAY34_CANARY_ENABLED") == "1":
         from .day34_canary import day34_router
