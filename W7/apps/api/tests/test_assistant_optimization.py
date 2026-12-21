@@ -232,3 +232,36 @@ def wait_for_cold_question(small_cache):
 @then("the next follower receives a busy response")
 def cold_queue_bounded(rejected):
     assert rejected == "busy"
+
+
+@given("incomplete short answers returned by Mistral on the working service", target_fixture="live_samples")
+def live_samples():
+    return {
+        "catalog": (
+            "В мастерской есть профессии: Контролёр качества, Оператор ЧПУ, Сварщик, Кладовщик.",
+            "Контролёр качества, Оператор ЧПУ, Сварщик, Кладовщик, Бухгалтер.",
+            "в том числе бухгалтер",
+        ),
+        "steps": (
+            "Выбери карточку профессии в каталоге, затем открой мини-пробу.",
+            "Выберите карточку профессии в каталоге, откройте мини-пробу и выберите вариант ответа.",
+            "Третье действие — выбрать вариант ответа.",
+        ),
+    }
+
+
+@when("the FAQ prompts and the recorded answers are checked", target_fixture="live_checks")
+def check_live_samples(live_samples):
+    return [
+        (FAQS[key].messages()[0]["content"], required,
+         validate_faq_answer(FAQS[key], incomplete), validate_faq_answer(FAQS[key], complete))
+        for key, (incomplete, complete, required) in live_samples.items()
+    ]
+
+
+@then("the prompts explicitly demand the missing facts without accepting an incomplete answer")
+def require_complete(live_checks):
+    for system, required, incomplete, complete in live_checks:
+        assert required in system
+        assert incomplete is None
+        assert complete is not None

@@ -39,3 +39,8 @@ Feature: Reduce inference for independent workshop questions
     Given a cache with room for one follower
     When a leader and a follower are already resolving the same cold question
     Then the next follower receives a busy response
+
+  Scenario: The public prompts address the omissions found in the live Mistral replay
+    Given incomplete short answers returned by Mistral on the working service
+    When the FAQ prompts and the recorded answers are checked
+    Then the prompts explicitly demand the missing facts without accepting an incomplete answer

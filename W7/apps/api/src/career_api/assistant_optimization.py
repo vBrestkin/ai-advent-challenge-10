@@ -49,13 +49,14 @@ class FAQ:
     instructions: str
     fallback: str
     required_terms: tuple[str, ...]
+    completeness_check: str
 
     @property
     def system(self) -> str:
         return (
             "Коротко ответь по-русски обычным текстом, только по фактам ниже. "
             "Не собирай личные данные и не добавляй ссылки. "
-            f"{self.instructions}\n{self.facts}"
+            f"{self.instructions}\n{self.facts} {self.completeness_check}"
         )
 
     def messages(self) -> list[dict[str, str]]:
@@ -75,11 +76,15 @@ FAQS = {
         "catalog", "Какие профессии есть в мастерской?", _ROLE_LIST,
         "Перечисли все пять точных названий профессий.", f"В мастерской есть пять профессий: {_ROLE_LIST}.",
         tuple(_normalize(name) for name in _ROLE_NAMES.values()),
+        "Обязательно проверь, что в ответе есть все пять ролей, в том числе бухгалтер. "
+        "Напиши одним предложением без Markdown.",
     ),
     "steps": FAQ(
         "steps", "Как начать мини-пробу?", _STEPS,
         "Назови три действия: выбрать карточку профессии в каталоге, открыть мини-пробу и выбрать ответ.",
         _STEPS, ("каталог", "карточк", "мини-проб", "ответ"),
+        "Проверь, что названы все три действия. Третье действие — выбрать вариант ответа. "
+        "Не останавливайся после открытия мини-пробы. Напиши без Markdown.",
     ),
 }
 _FAQ_BY_QUESTION = {_question_key(faq.question): faq for faq in FAQS.values()}
